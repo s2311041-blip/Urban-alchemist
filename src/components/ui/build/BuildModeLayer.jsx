@@ -21,9 +21,6 @@ export const BuildModeLayer = () => {
     setSelectedMaterial: state.setSelectedMaterial,
     selectedScale: state.selectedScale,
     setSelectedScale: state.setSelectedScale,
-    gridSnapping: state.gridSnapping,
-    setGridSnapping: state.setGridSnapping,
-    setIsDesigningInStudio: state.setIsDesigningInStudio,
     favorites: state.favorites,
     setFavorites: state.setFavorites,
     blockRotation: state.blockRotation,
@@ -56,10 +53,6 @@ export const BuildModeLayer = () => {
           setSelectedMaterial={store.setSelectedMaterial}
           selectedScale={store.selectedScale}
           setSelectedScale={store.setSelectedScale}
-          gridSnapping={store.gridSnapping}
-          setGridSnapping={store.setGridSnapping}
-          isDesigningInStudio={store.isDesigningInStudio}
-          setIsDesigningInStudio={store.setIsDesigningInStudio}
           favorites={store.favorites}
           setFavorites={store.setFavorites}
           blockRotation={store.blockRotation}

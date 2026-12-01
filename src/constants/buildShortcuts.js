@@ -7,10 +7,7 @@ export const BUILD_SHAPE_SHORTCUTS = [
   { key: '4', label: '丸柱', shape: 'pole' },
   { key: '5', label: '歩道', shape: 'path' },
   { key: '6', label: '花（自然）', shape: 'flower' },
-  { key: '7', label: '線路', shape: 'rail' },
-  { key: '8', label: '斜め', shape: 'diagonal' },
   { key: '9', label: '消去', shape: 'eraser' },
-  { key: '0', label: '編集', shape: 'edit' },
 ];
 
 export const BUILD_MATERIAL_SHORTCUTS = [
@@ -30,7 +27,6 @@ export const BUILD_COMMON_SHORTCUTS = [
   { keys: ['Enter'], label: '配置 / 確定' },
   { keys: ['Esc'], label: '選択・設計の解除' },
   { keys: ['F'], label: 'ブロックの回転' },
-  { keys: ['Shift', 'S'], label: '範囲選択ツール' },
   { keys: ['⌘/Ctrl', 'Z'], label: '元に戻す' },
   { keys: ['⌘/Ctrl', 'Y'], label: 'やり直し' },
 ];
@@ -84,10 +80,7 @@ export const BUILD_SHAPE_KEY_MAP = {
   Digit4: 'pole',
   Digit5: 'path',
   Digit6: 'flower',
-  Digit7: 'rail',
-  Digit8: 'diagonal',
   Digit9: 'eraser',
-  Digit0: 'edit',
 };
 
 export const BUILD_MATERIAL_KEY_MAP = {

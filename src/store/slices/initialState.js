@@ -82,6 +82,7 @@ export const createInitialState = (savedData) => {
   selectedMaterial: 'stone',
   selectedGlassColor: '#E1F5FE',
   blockRotation: 0,
+  poleAxis: 'vertical',
   selectedNatureSpecies: null,
   selectedNatureColors: { ...DEFAULT_NATURE_COLORS },
   selectedAgriColors: { ...DEFAULT_AGRI_COLORS },

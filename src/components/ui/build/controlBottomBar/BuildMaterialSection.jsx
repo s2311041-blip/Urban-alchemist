@@ -1,5 +1,5 @@
 import React from 'react';
-import { BUILD_MATERIAL_OPTIONS } from '../../../../constants/gameData';
+import { BUILD_MATERIAL_OPTIONS, MATERIAL_COLORS } from '../../../../constants/gameData';
 import { useGameStore } from '../../../../store/useGameStore';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -8,8 +8,8 @@ export function BuildMaterialSection({ disabled = false }) {
   const store = useGameStore(useShallow((state) => ({
     selectedMaterial: state.selectedMaterial,
     setSelectedMaterial: state.setSelectedMaterial,
-    glassColor: state.glassColor,
-    setGlassColor: state.setGlassColor,
+    selectedGlassColor: state.selectedGlassColor,
+    setSelectedGlassColor: state.setSelectedGlassColor,
   })));
 
   return (
@@ -51,19 +51,43 @@ export function BuildMaterialSection({ disabled = false }) {
                   width: 22,
                   height: 22,
                   borderRadius: 6,
-                  background: mat.color,
+                  background: mat.id === 'glass' && active
+                    ? (store.selectedGlassColor || MATERIAL_COLORS.glass)
+                    : MATERIAL_COLORS[mat.id],
+                  border: '1px solid rgba(255,255,255,0.35)',
                   boxShadow: active ? '0 0 10px rgba(0,229,255,0.45)' : 'none',
                 }}
                 />
                 <span style={{ fontSize: 11, fontWeight: 700 }}>{mat.label}</span>
               </button>
               {mat.id === 'glass' && active && (
-                <input
-                  type="color"
-                  value={store.glassColor}
-                  onChange={(e) => store.setGlassColor(e.target.value)}
-                  style={{ width: '100%', height: 28, border: 'none', borderRadius: 8, cursor: 'pointer' }}
-                />
+                <label style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  padding: '4px 8px',
+                  borderRadius: 8,
+                  background: 'rgba(255,255,255,0.06)',
+                }}
+                >
+                  <span style={{ fontSize: 10, fontWeight: 700, color: '#fff' }}>色</span>
+                  <input
+                    type="color"
+                    aria-label="ガラスの色"
+                    value={store.selectedGlassColor || '#E1F5FE'}
+                    onChange={(e) => store.setSelectedGlassColor(e.target.value)}
+                    style={{
+                      width: 36,
+                      height: 24,
+                      padding: 0,
+                      border: '1px solid rgba(255,255,255,0.35)',
+                      borderRadius: 6,
+                      background: 'transparent',
+                      cursor: 'pointer',
+                    }}
+                  />
+                </label>
               )}
             </div>
           );

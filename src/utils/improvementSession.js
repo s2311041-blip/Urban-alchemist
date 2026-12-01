@@ -10,6 +10,7 @@ import {
   SHAPE_STAKEHOLDER_PENALTY,
   STAKEHOLDER_GROUPS,
 } from '../constants/improvementConstraints';
+import { getWorkshopPlan } from '../constants/workshopChallenges';
 
 export const createImprovementSession = (bug, placedBlocksSnapshot = [], { jokerBudgetCost = null } = {}) => ({
   sessionId: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -17,6 +18,8 @@ export const createImprovementSession = (bug, placedBlocksSnapshot = [], { joker
   questId: bug.sourceQuestId ?? null,
   plan: bug.chosenPlan ?? null,
   jokerBudgetCost,
+  maxBlocks: getWorkshopPlan(bug.sourceAnnotationId, bug.chosenPlan)?.maxBlocks
+    ?? getPlanRepairScale(bug.chosenPlan, { jokerBudgetCost }).maxBlocks,
   budgetLimit: getImprovementBudgetLimit(bug),
   budgetSpent: 0,
   blockCount: 0,
@@ -31,16 +34,7 @@ export const isSessionPlacedBlock = (block, session) => {
   return !session.placedBlockIdsAtStart.includes(block.id);
 };
 
-export const canPlaceShapeInSession = (session, shape) => {
-  if (!session?.plan) return { ok: true };
-  const limits = getPlanShapeLimits(session.plan);
-  if (!limits.allowedShapes) return { ok: true };
-  if (limits.allowedShapes.includes(shape)) return { ok: true };
-  return {
-    ok: false,
-    message: `この解決型では「${shape}」は使えません。`,
-  };
-};
+export const canPlaceShapeInSession = () => ({ ok: true });
 
 /** 議会モード: 修理規模（ブロック上限）のみチェック */
 export const canPlaceBlockInImprovementSession = (session, {
@@ -50,11 +44,12 @@ export const canPlaceBlockInImprovementSession = (session, {
   if (!session?.plan) return { ok: true };
 
   const repair = getPlanRepairScale(session.plan, { jokerBudgetCost: session.jokerBudgetCost });
+  const cap = Number.isFinite(session.maxBlocks) ? session.maxBlocks : repair.maxBlocks;
   const nextCount = blocksPlaced + additionalBlocks;
-  if (nextCount > repair.maxBlocks) {
+  if (nextCount > cap) {
     return {
       ok: false,
-      message: `修理規模（${repair.label}）の上限 ${repair.maxBlocks} ブロックを超えます（現在 ${blocksPlaced}）。`,
+      message: `設置上限 ${cap} ブロックを超えます（現在 ${blocksPlaced}）。`,
       repairScale: repair,
     };
   }
@@ -117,8 +112,9 @@ export const validateFinishSession = (session) => {
   }
 
   const limits = getPlanShapeLimits(session.plan);
-  if (limits.maxBlocks && session.blockCount > limits.maxBlocks) {
-    issues.push(`プランのブロック上限（${limits.maxBlocks}）を超えています`);
+  const blockCap = Number.isFinite(session.maxBlocks) ? session.maxBlocks : limits.maxBlocks;
+  if (blockCap && session.blockCount > blockCap) {
+    issues.push(`設置上限（${blockCap}）を超えています`);
   }
 
   const minSat = getMinStakeholderSatisfaction(session.stakeholderSatisfaction);

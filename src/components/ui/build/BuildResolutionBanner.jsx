@@ -1,95 +1,11 @@
 import React, { useMemo } from 'react';
-import { getPlanHint, getScaleUi, PLAN_LABEL } from '../../../constants/barrierData';
+import { getPlanHint } from '../../../constants/barrierData';
 import { getPlanRepairScale } from '../../../constants/improvementConstraints';
-import { evaluateActiveBuildResolution } from '../../../utils/barrierActions';
+import { getWorkshopPlan } from '../../../constants/workshopChallenges';
+import { evaluateActiveBuildResolution, getResolutionProgress } from '../../../utils/barrierActions';
 import { findBugById } from '../../../utils/bugIds';
 import { getPlanBudgetCost } from '../../../utils/planSatisfaction';
 import { useGameStore } from '../../../store/useGameStore';
-
-const miniBar = (value, max, color) => (
-  <div style={{
-    height: 6,
-    borderRadius: 3,
-    background: 'rgba(255,255,255,0.12)',
-    overflow: 'hidden',
-    flex: 1,
-    minWidth: 72,
-    maxWidth: 140,
-  }}
-  >
-    <div style={{
-      width: `${Math.min(100, max > 0 ? (value / max) * 100 : 0)}%`,
-      height: '100%',
-      background: color,
-      transition: 'width 0.25s ease',
-    }}
-    />
-  </div>
-);
-
-function BuildBudgetRow({
-  buildSession,
-  targetBug,
-  remainingBudget,
-  questDecisions,
-}) {
-  if (!buildSession) return null;
-
-  const needType = targetBug?.needType ?? 'P';
-  const policyCost = buildSession.jokerBudgetCost
-    ?? getPlanBudgetCost(needType, buildSession.plan, 'point', targetBug?.sourceAnnotationId);
-  const remaining = remainingBudget ?? 0;
-  const repair = getPlanRepairScale(buildSession.plan, { jokerBudgetCost: buildSession.jokerBudgetCost });
-  const decision = targetBug?.sourceQuestId
-    ? questDecisions?.[targetBug.sourceQuestId]
-    : null;
-  const blocksPlaced = decision?.blocksPlaced ?? buildSession.blockCount ?? 0;
-  const blockColor = blocksPlaced >= repair.maxBlocks
-    ? '#ef5350'
-    : (blocksPlaced >= repair.maxBlocks - 2 ? '#ffb74d' : '#81c784');
-
-  return (
-    <div style={{
-      display: 'flex',
-      flexWrap: 'wrap',
-      alignItems: 'center',
-      gap: '10px 14px',
-      marginTop: 8,
-      paddingTop: 8,
-      borderTop: '1px solid rgba(255,255,255,0.1)',
-      fontSize: 11,
-    }}
-    >
-      <span style={{ color: '#ffca28', fontWeight: 700 }}>
-        残予算
-        {' '}
-        {remaining}
-      </span>
-      <span style={{ color: '#90a4ae' }}>
-        施策
-        {' '}
-        -
-        {policyCost}
-        {' '}
-        {buildSession.jokerBudgetCost ? '（消費済み）' : '（確定時）'}
-      </span>
-      <span style={{ color: blockColor, fontWeight: 700 }}>
-        修理
-        {' '}
-        {blocksPlaced}
-        /
-        {repair.maxBlocks}
-        {' '}
-        (
-        {repair.label}
-        )
-      </span>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 120px' }}>
-        {miniBar(blocksPlaced, repair.maxBlocks, blockColor)}
-      </div>
-    </div>
-  );
-}
 
 /** 不満解決建築: 画面上部の条件・予算バナー */
 export const BuildResolutionBanner = () => {
@@ -100,7 +16,6 @@ export const BuildResolutionBanner = () => {
   const ferryRoutes = useGameStore((s) => s.ferryRoutes);
   const buildFinishError = useGameStore((s) => s.buildFinishError);
   const buildSession = useGameStore((s) => s.buildSession);
-  const remainingBudget = useGameStore((s) => s.remainingBudget);
   const questDecisions = useGameStore((s) => s.questDecisions);
 
   const activeBuildBug = useMemo(
@@ -108,15 +23,40 @@ export const BuildResolutionBanner = () => {
     [buildMode, bugs],
   );
   const activeBuildPlan = activeBuildBug?.chosenPlan ?? null;
-  const activeBuildScale = getScaleUi(activeBuildBug?.scale);
   const buildCheck = useMemo(
     () => (buildMode && buildMode !== 'free'
       ? evaluateActiveBuildResolution(buildMode, bugs, placedBlocks, { islandChunks, ferryRoutes })
       : null),
     [buildMode, bugs, ferryRoutes, islandChunks, placedBlocks],
   );
+  const progress = useMemo(
+    () => (activeBuildBug
+      ? getResolutionProgress(activeBuildBug, placedBlocks, { jokerBudgetCost: buildSession?.jokerBudgetCost })
+      : []),
+    [activeBuildBug, buildSession?.jokerBudgetCost, placedBlocks],
+  );
 
   if (!buildMode || buildMode === 'free' || !activeBuildBug) return null;
+
+  const needType = activeBuildBug?.needType ?? 'P';
+  const policyCost = buildSession?.jokerBudgetCost
+    ?? getPlanBudgetCost(needType, buildSession?.plan, 'point', activeBuildBug?.sourceAnnotationId);
+  const workshopPlan = getWorkshopPlan(activeBuildBug?.sourceAnnotationId, activeBuildPlan);
+  const repair = getPlanRepairScale(buildSession?.plan, { jokerBudgetCost: buildSession?.jokerBudgetCost });
+  const blockCap = Number.isFinite(buildSession?.maxBlocks)
+    ? buildSession.maxBlocks
+    : (workshopPlan?.maxBlocks ?? repair.maxBlocks);
+  const decision = activeBuildBug?.sourceQuestId
+    ? questDecisions?.[activeBuildBug.sourceQuestId]
+    : null;
+  const blocksPlaced = decision?.blocksPlaced ?? buildSession?.blockCount ?? 0;
+  const deficit = progress.reduce((sum, item) => sum + Math.max(0, item.required - item.current), 0);
+  const remaining = buildCheck?.ok ? 0 : Math.max(deficit, progress.length > 0 ? 1 : 0);
+  const missionColor = buildCheck?.ok ? '#c8f7c5' : '#ffd180';
+  const hint = workshopPlan?.clearText
+    ?? (activeBuildPlan
+      ? getPlanHint(activeBuildPlan, activeBuildBug?.scale)
+      : '先に不満画面で解決型を選択してください。');
 
   return (
     <div style={{
@@ -140,65 +80,37 @@ export const BuildResolutionBanner = () => {
       <div style={{
         display: 'flex',
         justifyContent: 'space-between',
-        gap: '8px',
+        gap: 8,
         alignItems: 'center',
-        marginBottom: '4px',
+        marginBottom: 6,
+        fontSize: 13,
+        fontWeight: 800,
+        color: missionColor,
       }}
       >
-        <div style={{
-          fontSize: '12px',
-          fontWeight: 'bold',
-          color: '#b3e5fc',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          flexWrap: 'wrap',
-        }}
-        >
-          <span style={{
-            background: activeBuildScale.bg,
-            color: '#fff',
-            padding: '2px 8px',
-            borderRadius: '999px',
-            fontSize: '11px',
-          }}
-          >
-            {activeBuildScale.label}
-          </span>
+        <span>建築ミッション</span>
+        <span>{buildCheck?.ok ? '条件達成' : `未完了（あと${remaining}個）`}</span>
+      </div>
+      <div style={{ fontSize: 12, color: missionColor, lineHeight: 1.45, fontWeight: 700 }}>
+        {hint}
+        {progress.length > 0 && (
           <span>
-            解決型:
             {' '}
-            {activeBuildPlan ? (PLAN_LABEL[activeBuildPlan] ?? activeBuildPlan) : '未選択'}
+            {progress.map((item) => `[ ${item.name} ${Math.min(item.current, item.required)} / ${item.required} 個 ]`).join(' ')}
           </span>
-        </div>
-        <div style={{
-          fontSize: '11px',
-          fontWeight: 'bold',
-          color: buildCheck?.ok ? '#c8f7c5' : '#ffd180',
-          flexShrink: 0,
-        }}
-        >
-          {buildCheck?.ok ? '条件達成: 完了できます' : '条件未達: まだ完了できません'}
-        </div>
+        )}
       </div>
-      <div style={{ fontSize: '11px', color: 'rgba(235,245,255,0.92)', lineHeight: 1.35 }}>
-        {activeBuildPlan
-          ? getPlanHint(activeBuildPlan, activeBuildBug?.scale)
-          : '先に不満画面で解決型を選択してください。'}
+      <div style={{
+        marginTop: 8,
+        paddingTop: 8,
+        borderTop: '1px solid rgba(255,255,255,0.1)',
+        fontSize: 12,
+        color: '#eceff1',
+        fontWeight: 700,
+      }}
+      >
+        自由装飾を含めたブロック上限： {blocksPlaced} / {blockCap} 個（確定時コスト：{policyCost}）
       </div>
-      {!buildCheck?.ok && (
-        <div style={{ fontSize: '11px', color: '#ffe0b2', marginTop: '5px', lineHeight: 1.35 }}>
-          未達理由:
-          {' '}
-          {buildCheck?.message}
-        </div>
-      )}
-        <BuildBudgetRow
-          buildSession={buildSession}
-          targetBug={activeBuildBug}
-          remainingBudget={remainingBudget}
-          questDecisions={questDecisions}
-        />
       {buildFinishError && (
         <div style={{
           fontSize: '11px',

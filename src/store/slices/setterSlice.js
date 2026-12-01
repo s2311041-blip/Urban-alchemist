@@ -67,6 +67,7 @@ export const createSetterSlice = (set, get) => ({
   setSelectedMaterial: (selectedMaterial) => set({ selectedMaterial }),
   setSelectedGlassColor: (selectedGlassColor) => set({ selectedGlassColor }),
   setBlockRotation: (blockRotation) => set({ blockRotation }),
+  setPoleAxis: (poleAxis) => set({ poleAxis: poleAxis === 'horizontal' ? 'horizontal' : 'vertical' }),
   setPlacedBlocks: (placedBlocks) => set((state) => ({
     placedBlocks,
     ferryRoutes: syncFerryRoutesForBlocks(placedBlocks, state.islandChunks),
@@ -263,6 +264,7 @@ export const createSetterSlice = (set, get) => ({
       selectedShape: 'block',
       selectedMaterial: 'stone',
       blockRotation: 0,
+      poleAxis: 'vertical',
       selectedNatureSpecies: null,
       selectedNatureColors: { ...DEFAULT_NATURE_COLORS },
       selectedAgriColors: { ...DEFAULT_AGRI_COLORS },

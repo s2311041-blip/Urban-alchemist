@@ -84,7 +84,7 @@ export const createConsensusSlice = (set, get) => ({
       islandSatisfaction: nextSat,
       bugs: updatedBugs,
       quests: targetBug && targetBug.sourceQuestId ? markQuestResolved(state.quests, targetBug.sourceQuestId, targetBug.id) : state.quests,
-      narrativeFeedback: appendWorkshopEnding(feedback, updatedBugs, nextSat),
+      narrativeFeedback: appendWorkshopEnding(feedback, updatedBugs, nextSat, baseBudget),
       questDecisions: {
         ...state.questDecisions,
         [questId]: nextDecision,

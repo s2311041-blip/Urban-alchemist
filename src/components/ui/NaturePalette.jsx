@@ -1,13 +1,10 @@
-import React, { useState } from 'react';
-import { SPECIES, SHAPE_META, NATURE_CATEGORIES, isColorableNatureShape, DEFAULT_NATURE_COLORS } from '../../constants/natureData';
+import React from 'react';
+import { SPECIES, SHAPE_META, isColorableNatureShape, DEFAULT_NATURE_COLORS } from '../../constants/natureData';
 import { useGameStore } from '../../store/useGameStore';
 import { useShallow } from 'zustand/react/shallow';
 
-const TABS = [
-  { id: NATURE_CATEGORIES.DECORATE, label: '彩る',      icon: '🌸' },
-  { id: NATURE_CATEGORIES.COMFORT,  label: '快適・安全', icon: '🌲' },
-];
 const HUE_PRESETS = [0, 30, 55, 120, 170, 220, 280, 330];
+const SINGLE_VARIANT_SHAPES = new Set(['turf', 'hedge']);
 
 const hslToHex = (h, s, l) => {
   const sat = s / 100;
@@ -64,11 +61,7 @@ export const NaturePalette = ({ handleSelectShape, disabled = false }) => {
     setSelectedNatureColor: state.setSelectedNatureColor
   })));
 
-  const [activeTab, setActiveTab] = useState(NATURE_CATEGORIES.DECORATE);
-
-  const shapesInTab = Object.entries(SHAPE_META).filter(
-    ([, meta]) => meta.category === activeTab
-  );
+  const shapesInTab = Object.entries(SHAPE_META);
 
   const handleSelect = (shape, speciesId = null) => {
     handleSelectShape(shape);
@@ -92,36 +85,10 @@ export const NaturePalette = ({ handleSelectShape, disabled = false }) => {
         🌿 植物
       </div>
 
-      {/* サブタブ */}
-      <div style={{ display: 'flex', gap: '6px' }}>
-        {TABS.map(tab => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              style={{
-                flex: 1,
-                background: isActive ? 'rgba(105,240,174,0.14)' : 'rgba(255,255,255,0.04)',
-                color: isActive ? '#69f0ae' : '#999',
-                border: isActive ? '1px solid rgba(105,240,174,0.5)' : '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '10px',
-                padding: '5px 4px',
-                fontSize: '10px',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                transition: 'all 0.18s',
-              }}
-            >
-              {tab.icon} {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 種類ボタン一覧 */}
       {shapesInTab.map(([shapeKey, meta]) => {
-        const speciesList = SPECIES[shapeKey] ?? [];
+        const speciesList = SINGLE_VARIANT_SHAPES.has(shapeKey)
+          ? (SPECIES[shapeKey] ?? []).slice(0, 1)
+          : (SPECIES[shapeKey] ?? []);
         const isColorShape = isColorableNatureShape(shapeKey);
         const currentColor = selectedNatureColors?.[shapeKey] ?? DEFAULT_NATURE_COLORS[shapeKey] ?? '#4caf50';
         const currentHue = hexToHue(currentColor);
@@ -149,7 +116,7 @@ export const NaturePalette = ({ handleSelectShape, disabled = false }) => {
                     justifyContent: 'space-between'
                   }}
                 >
-                  <span>この形を使う</span>
+                  <span>{meta.label}を置く</span>
                   <span style={{
                     width: '14px',
                     height: '14px',

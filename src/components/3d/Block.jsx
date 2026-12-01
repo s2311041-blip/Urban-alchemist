@@ -118,6 +118,7 @@ export const Block = React.memo(({
   presetExpressionResolved = false,
   layoutGroundY = null,
   glassColor = null,
+  poleAxis = 'vertical',
 }) => {
   const position = rawPosition && Array.isArray(rawPosition) && rawPosition.length === 3 && rawPosition.every(Number.isFinite) ? rawPosition : [0, 0, 0];
   const scale = rawScale && Array.isArray(rawScale) && rawScale.length === 3 && rawScale.every(Number.isFinite) ? rawScale : [1, 1, 1];
@@ -247,9 +248,10 @@ export const Block = React.memo(({
     if (shape === 'half') return [0, -0.125, 0];
     if (shape === 'slope') return [0, 0, -0.25];
     if (shape === 'path' || shape === 'rail') return [0, -0.24, 0];
+    if (shape === 'pole' && poleAxis === 'horizontal') return [0, -0.2, 0.25];
     if (isAgriShape(shape)) return [0, -0.24, 0];
     return [0, 0, 0];
-  }, [shape]);
+  }, [shape, poleAxis]);
   const layoutBuildSurface = useMemo(() => getLayoutBuildSurface(shape), [shape]);
 
   const baseRotation = useMemo(() => (
@@ -259,8 +261,9 @@ export const Block = React.memo(({
   const meshRotation = useMemo(() => {
     if (shape === 'bench' || shape === 'sign_post') return [0, Math.PI, 0];
     if (shape === 'ferry_dock') return [0, Math.PI / 2, 0];
+    if (shape === 'pole' && poleAxis === 'horizontal') return [Math.PI / 2, 0, 0];
     return [0, 0, 0];
-  }, [shape]);
+  }, [shape, poleAxis]);
 
   const getCollider = () => {
     const safeScale = scale || [1, 1, 1];
@@ -290,6 +293,9 @@ export const Block = React.memo(({
     }
 
     if (shape === 'half') return <CuboidCollider args={[0.25 * sx, 0.125 * sy, 0.25 * sz]} position={[0, -0.125 * sy, 0]} />;
+    if (shape === 'pole' && poleAxis === 'horizontal') {
+      return <CuboidCollider args={[0.05 * sx, 0.05 * sy, 0.25 * sz]} position={[0, -0.2 * sy, 0.25 * sz]} />;
+    }
     if (shape === 'pole') return <CuboidCollider args={[0.05 * sx, 0.25 * sy, 0.05 * sz]} />;
     if (shape === 'path' || shape === 'rail') return <CuboidCollider args={[0.25 * sx, 0.01 * sy, 0.25 * sz]} position={[0, -0.24 * sy, 0]} />;
     if (shape === 'door') {
@@ -1051,6 +1057,7 @@ export const Block = React.memo(({
         position={position} 
         rotation={baseRotation} 
         scale={scale}
+        userData={shape === 'pole' && !isGhost ? { blockShape: 'pole', blockPos: position, poleAxis, blockScale: scale } : undefined}
         onPointerOver={isGhost ? undefined : (e) => { e.stopPropagation(); setHovered(true); }}
         onPointerOut={isGhost ? undefined : (e) => { e.stopPropagation(); setHovered(false); stableHandlers.onPointerOut?.(e); }}
         onPointerMove={isGhost ? undefined : stableHandlers.onPointerMove}
@@ -1098,7 +1105,7 @@ export const Block = React.memo(({
          shape === 'ferry_dock' ? renderFerryDock() :
          shape === 'hoverboard_station' ? renderHoverboardStation() :
          layoutChildren ? layoutChildren : (() => {
-           const customTexture = getBlockTexture(material);
+           const customTexture = material === 'glass' ? null : getBlockTexture(material);
            
            return (
            <>
@@ -1213,7 +1220,9 @@ export const Block = React.memo(({
          prev.scale?.[0] === next.scale?.[0] &&
          prev.scale?.[1] === next.scale?.[1] &&
          prev.scale?.[2] === next.scale?.[2] &&
-         prev.diagonalPoints === next.diagonalPoints;
+         prev.diagonalPoints === next.diagonalPoints &&
+         prev.poleAxis === next.poleAxis &&
+         prev.glassColor === next.glassColor;
 });
 
 Block.displayName = 'Block';

@@ -332,9 +332,61 @@ export const renderPlazaLayout = ({
       <SideRamp side={-1} isGhost={isGhost} castShadow={castShadow} />
       <StringLightRow from={[-4.2, FLOOR_Y + 2.2, -2.2]} to={[4.2, FLOOR_Y + 2.2, -2.2]} y={FLOOR_Y + 2.15} intensity={0.8} isGhost={isGhost} />
       <mesh position={[0, FLOOR_Y + 0.06, -0.2]} receiveShadow={castShadow}>
-        <boxGeometry args={[0.45, 0.03, 4.8]} />
-        <meshStandardMaterial {...placeMat(PALETTE.lampWarm, { emissive: PALETTE.lampEmissive, emissiveIntensity: isGhost ? 0.2 : 0.55 })} {...ghostProps(isGhost, 0.95)} />
+        <boxGeometry args={[0.7, 0.03, 4.8]} />
+        <meshStandardMaterial color="#fdd835" roughness={0.7} {...ghostProps(isGhost)} />
       </mesh>
+      {[-1.4, -0.4, 0.6].map((z, i) => (
+        <group key={`plaza-bike-${z}`} position={[0.15 + (i % 2) * 0.35, FLOOR_Y, z]} rotation={[0, i * 0.4, 0]}>
+          <mesh position={[-0.16, 0.16, 0]} castShadow={castShadow}>
+            <boxGeometry args={[0.05, 0.32, 0.05]} />
+            <meshStandardMaterial color="#37474f" {...ghostProps(isGhost)} />
+          </mesh>
+          <mesh position={[0.16, 0.16, 0]} castShadow={castShadow}>
+            <boxGeometry args={[0.05, 0.32, 0.05]} />
+            <meshStandardMaterial color="#37474f" {...ghostProps(isGhost)} />
+          </mesh>
+          <mesh position={[0, 0.3, 0]} castShadow={castShadow}>
+            <boxGeometry args={[0.42, 0.05, 0.06]} />
+            <meshStandardMaterial color="#f9a825" {...ghostProps(isGhost)} />
+          </mesh>
+        </group>
+      ))}
+      <group position={[-3.5, FLOOR_Y, -1.5]}>
+        <mesh position={[0, 1.05, 0]} castShadow={castShadow}>
+          <boxGeometry args={[1.7, 2.1, 1.35]} />
+          <meshStandardMaterial color="#eceff1" roughness={0.8} {...ghostProps(isGhost)} />
+        </mesh>
+        <mesh position={[0, 1.15, 0.69]}>
+          <boxGeometry args={[1.15, 0.7, 0.04]} />
+          <meshStandardMaterial color="#4fc3f7" roughness={0.25} {...ghostProps(isGhost, 0.85)} />
+        </mesh>
+      </group>
+      <group position={[-2.15, FLOOR_Y, -1.7]}>
+        {[-0.35, 0, 0.35].map((x) => (
+          <mesh key={`rack-${x}`} position={[x, 0.28, 0]} castShadow={castShadow}>
+            <boxGeometry args={[0.05, 0.55, 0.4]} />
+            <meshStandardMaterial color="#78909c" metalness={0.35} {...ghostProps(isGhost)} />
+          </mesh>
+        ))}
+      </group>
+      <mesh position={[3.5, FLOOR_Y + 1.15, 0.8]} castShadow={castShadow}>
+        <sphereGeometry args={[0.55, 10, 8]} />
+        <meshStandardMaterial color="#66bb6a" roughness={0.85} {...ghostProps(isGhost)} />
+      </mesh>
+      <mesh position={[3.5, FLOOR_Y + 0.35, 0.8]} castShadow={castShadow}>
+        <boxGeometry args={[0.12, 0.7, 0.12]} />
+        <meshStandardMaterial color="#6d4c41" {...ghostProps(isGhost)} />
+      </mesh>
+      <group position={[-2.6, FLOOR_Y, 2.35]}>
+        <mesh position={[0, 1.15, 0]} castShadow={castShadow}>
+          <boxGeometry args={[1.6, 0.08, 0.9]} />
+          <meshStandardMaterial color="#90a4ae" {...ghostProps(isGhost)} />
+        </mesh>
+        <mesh position={[0, 0.55, 0]} castShadow={castShadow}>
+          <boxGeometry args={[0.08, 1.1, 0.08]} />
+          <meshStandardMaterial color="#546e7a" {...ghostProps(isGhost)} />
+        </mesh>
+      </group>
 
       <GreenIsland position={[-2.6, 0, 0.4]} isGhost={isGhost} castShadow={castShadow} />
       <GreenIsland position={[2.6, 0, -0.6]} isGhost={isGhost} castShadow={castShadow} />

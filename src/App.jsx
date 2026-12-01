@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { KeyboardControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -22,7 +22,9 @@ import { PlacingPresetOverlay } from './components/ui/build/PlacingPresetOverlay
 import { GoodSpotBookOverlay } from './components/ui/goodSpot/GoodSpotBookOverlay'
 import { keyboardMap } from './constants/gameData'
 import { interactionHintBottomPx, SIDE_PANEL_WIDTH } from './constants/uiLayout'
+import { useBuildKeyboardShortcuts } from './hooks/useBuildKeyboardShortcuts'
 import { useBuildPointerPlacement } from './hooks/useBuildPointerPlacement'
+import { BuildShortcutsOverlay } from './components/ui/BuildShortcutsOverlay'
 import { useFerryFade } from './hooks/useFerryFade'
 import { useGameStore } from './store/useGameStore'
 import { PALETTE, RENDERER } from './constants/artDirection'
@@ -33,6 +35,26 @@ import { IslandSatisfactionHudPanel } from './components/ui/hud/IslandSatisfacti
 
 import { NarrativeDialog } from './components/ui/tutorial/TutorialDialog'
 import { TUTORIAL_SCENARIO } from './constants/narrativeData'
+
+function BuildShortcutHost() {
+  const [open, setOpen] = useState(false);
+  const openRef = useRef(false);
+  openRef.current = open;
+  useBuildKeyboardShortcuts({ showBuildShortcutsRef: openRef, setShowBuildShortcuts: setOpen });
+  const lock = useGameStore(useShallow((state) => ({
+    isEditingInStudio: state.isEditingInStudio,
+    isDesigningInStudio: state.isDesigningInStudio,
+    isDesigningDiagonal: state.isDesigningDiagonal,
+    selectedShape: state.selectedShape,
+  })));
+  return (
+    <BuildShortcutsOverlay
+      open={open}
+      onClose={() => setOpen(false)}
+      {...lock}
+    />
+  );
+}
 
 export default function App() {
   const store = useGameStore(useShallow(state => ({
@@ -114,6 +136,7 @@ export default function App() {
           )}
         </Canvas>
 
+        <BuildShortcutHost />
         <BuildPreLayerOverlays />
         <BuildModeLayer />
         <BuildPostLayerOverlays />

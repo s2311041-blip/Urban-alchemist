@@ -261,7 +261,7 @@ export const createBuildSlice = (set, get) => ({
   placeBlockAtHover: (targetPos = get().hoverPosition) => {
     if (!targetPos) return;
     set({ buildFinishError: null });
-    const { selectedEditBlockId, selectedShape, isDesigningDiagonal, customDiagonalPoints, selectedMaterial, selectedGlassColor, selectedScale, blockRotation, placedBlocks, clipboardBlocks, areaAction, selectedAreaBlocks, areaFirstPoint, areaHeightOffset, selectedNatureSpecies, selectedNatureColors, selectedAgriColors, selectedTerrainColors, selectedHoverboardColor, worldTime, islandChunks } = get();
+    const { selectedEditBlockId, selectedShape, isDesigningDiagonal, customDiagonalPoints, selectedMaterial, selectedGlassColor, selectedScale, blockRotation, poleAxis, placedBlocks, clipboardBlocks, areaAction, selectedAreaBlocks, areaFirstPoint, areaHeightOffset, selectedNatureSpecies, selectedNatureColors, selectedAgriColors, selectedTerrainColors, selectedHoverboardColor, worldTime, islandChunks } = get();
 
     if (selectedEditBlockId) return;
     if (selectedShape === 'diagonal' && isDesigningDiagonal) return;
@@ -403,11 +403,22 @@ export const createBuildSlice = (set, get) => ({
         get().trackSessionBlockPlacement?.(newBlock);
       }
     } else {
-      const exists = placedBlocks.some(b => 
-        Math.abs(b.pos[0] - finalPos[0]) < 0.05 && 
-        Math.abs(b.pos[1] - finalPos[1]) < 0.05 && 
-        Math.abs(b.pos[2] - finalPos[2]) < 0.05
+      const sameCell = (b) => (
+        Math.abs(b.pos[0] - finalPos[0]) < 0.05
+        && Math.abs(b.pos[1] - finalPos[1]) < 0.05
+        && Math.abs(b.pos[2] - finalPos[2]) < 0.05
       );
+      const placingPole = selectedShape === 'pole';
+      const placingAxis = poleAxis === 'horizontal' ? 'horizontal' : 'vertical';
+      const normRot = (value) => ((Math.round(value || 0) % 360) + 360) % 360;
+      const exists = placedBlocks.some((b) => {
+        if (!sameCell(b)) return false;
+        if (!placingPole || b.shape !== 'pole') return true;
+        const existingAxis = b.poleAxis === 'horizontal' ? 'horizontal' : 'vertical';
+        if (existingAxis !== placingAxis) return false;
+        if (placingAxis === 'vertical') return true;
+        return normRot(b.rotation) === normRot(blockRotation);
+      });
       if (!exists) {
         get().saveToUndoStack();
         const newBlock = buildStandardBlockPayload({
@@ -423,6 +434,7 @@ export const createBuildSlice = (set, get) => ({
           selectedTerrainColors,
           selectedHoverboardColor,
           selectedGlassColor,
+          poleAxis,
           islandChunks,
         });
         get().addToHistory(newBlock);

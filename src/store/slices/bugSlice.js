@@ -222,9 +222,10 @@ export const createBugSlice = (set, get) => ({
             }
           }
           const repair = getPlanRepairScale(planId, { jokerBudgetCost: jokerPayload?.budgetCost });
+          const blockCap = Number.isFinite(sessionForFinish?.maxBlocks) ? sessionForFinish.maxBlocks : repair.maxBlocks;
           const blocksPlaced = decision?.blocksPlaced ?? sessionForFinish?.blockCount ?? 0;
-          if (blocksPlaced > repair.maxBlocks) {
-            const msg = `修理規模（${repair.label}）の上限 ${repair.maxBlocks} ブロックを超えています。`;
+          if (blocksPlaced > blockCap) {
+            const msg = `設置上限 ${blockCap} ブロックを超えています。`;
             set({ buildFinishError: msg, farmingToast: msg });
             setTimeout(() => {
               if (get().farmingToast === msg) set({ farmingToast: null });
@@ -307,7 +308,12 @@ export const createBugSlice = (set, get) => ({
           }
           get().finalizeQuestDecision?.(questIdForDecision);
         }
-        narrativeFeedback = appendWorkshopEnding(resolveToast, updatedBugs, get().islandSatisfaction);
+        narrativeFeedback = appendWorkshopEnding(
+          resolveToast,
+          updatedBugs,
+          get().islandSatisfaction,
+          get().remainingBudget,
+        );
 
         const expansion = null; // 満足度モードでは島は拡張しない（固定ルールにする）
 
@@ -605,7 +611,7 @@ export const createBugSlice = (set, get) => ({
           ?? TYPE_TO_BARRIER_META[targetBug.type]?.defaultPlan
           ?? allowedPlans[0]
           ?? null));
-    const initialShape = resolvedPlan === 'transit_link' ? 'ferry_dock' : 'block';
+    const initialShape = 'block';
     const planForSession = resolvedPlan ?? targetBug.chosenPlan;
 
     const questIdForDecision = targetBug.sourceQuestId || targetBug.id;

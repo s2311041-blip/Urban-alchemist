@@ -47,6 +47,6 @@ describe('improvementSession', () => {
       additionalBlocks: 1,
     });
     expect(check.ok).toBe(false);
-    expect(check.message).toMatch(/大規模/);
+    expect(check.message).toMatch(/設置上限 12/);
   });
 });

@@ -375,6 +375,17 @@ export const renderWaterfrontLayout = ({
     <ReedCluster x={-3} z={-2.2} isGhost={isGhost} castShadow={castShadow} />
     <ReedCluster x={0.2} z={-3.8} isGhost={isGhost} castShadow={castShadow} />
 
+    {[-3.2, 3.2].map((x) => (
+      <mesh key={`express-pillar-${x}`} position={[x, 1.65, 0.6]} castShadow={castShadow}>
+        <boxGeometry args={[0.6, 3.2, 0.6]} />
+        <meshStandardMaterial color="#90a4ae" roughness={0.8} {...ghostProps(isGhost)} />
+      </mesh>
+    ))}
+    <mesh position={[0, 3.15, 0.6]} castShadow={castShadow}>
+      <boxGeometry args={[11, 0.24, 2.5]} />
+      <meshStandardMaterial color="#546e7a" roughness={0.75} {...ghostProps(isGhost)} />
+    </mesh>
+
     <Bench x={-3.5} z={0} rot={0.4} isGhost={isGhost} castShadow={castShadow} />
     <Bench x={3.2} z={-1.5} rot={-0.3} isGhost={isGhost} castShadow={castShadow} />
 

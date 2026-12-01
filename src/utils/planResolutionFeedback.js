@@ -1,8 +1,16 @@
-import { SATISFACTION_ATTRS } from '../constants/satisfactionAttributes';
 import { getPlanContextLabel } from '../constants/planContextLabels';
+import { PERSONAS } from '../constants/personas';
 import { getWorkshopPlan } from '../constants/workshopChallenges';
 import { getPlanMatrixEntry } from './planSatisfaction';
 import { PLAN_FEEDBACK_NARRATIVE } from '../constants/narrativeData';
+
+const SYSTEM_LINE_COLOR = '#90caf9';
+
+function colorForSpeaker(speaker) {
+  const name = typeof speaker === 'string' ? speaker : '';
+  const persona = PERSONAS.find((item) => name.includes(item.name));
+  return persona?.color ?? SYSTEM_LINE_COLOR;
+}
 
 function formatDelta(value) {
   if (value > 0) return `+${value}`;
@@ -53,8 +61,8 @@ export function buildPlanResolutionFeedback({
     parts.push({
       speaker: narrative.positive.speaker,
       role: '喜びの声',
-      color: '#81c784',
-      text: narrative.positive.text
+    color: colorForSpeaker(narrative.positive.speaker),
+    text: narrative.positive.text
     });
     return parts;
   }
@@ -62,7 +70,7 @@ export function buildPlanResolutionFeedback({
   parts.push({
     speaker: narrative.positive.speaker,
     role: '喜びの声',
-    color: '#81c784',
+    color: colorForSpeaker(narrative.positive.speaker),
     text: narrative.positive.text
   });
 
@@ -70,7 +78,7 @@ export function buildPlanResolutionFeedback({
     parts.push({
       speaker: narrative.negative.speaker,
       role: '不満・警告の声',
-      color: '#ef5350',
+      color: colorForSpeaker(narrative.negative.speaker),
       text: narrative.negative.text
     });
   }
@@ -101,7 +109,7 @@ export function buildJokerResolutionFeedback({
   parts.push({
     speaker: '住民',
     role: '喜びの声',
-    color: '#81c784',
+    color: colorForSpeaker('住民'),
     text: '自分たちの独自アイデアが実現して嬉しい！'
   });
   
@@ -109,7 +117,7 @@ export function buildJokerResolutionFeedback({
     parts.push({
       speaker: '副市長',
       role: '警告',
-      color: '#ef5350',
+      color: colorForSpeaker('副市長'),
       text: `…独自の施策に特別予算 ${jokerPlan.budgetCost} を消費しました。`
     });
   }

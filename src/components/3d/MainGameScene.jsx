@@ -276,7 +276,7 @@ export const MainGameScene = ({
 
       // 建築中はすべて個別 mesh にして当たり判定を有効にする。
       // InstancedMesh のままでは既存ブロックの上面を選べない。
-      if (buildMode) {
+      if (buildMode || block.material === 'glass' || (shape === 'pole' && block.poleAxis === 'horizontal')) {
         individual.push(block);
         return;
       }
@@ -422,7 +422,9 @@ export const MainGameScene = ({
                 id={block.id}
                 position={block.pos}
                 shape={block.shape || 'block'} 
-                material={block.material || 'stone'} 
+                material={block.material || 'stone'}
+                glassColor={block.glassColor || null}
+                poleAxis={block.poleAxis || 'vertical'}
                 rotation={block.rotation || 0} 
                 scale={block.scale || [1, 1, 1]}
                 isGhost={false} 
@@ -459,6 +461,34 @@ export const MainGameScene = ({
                 } : (agriActionable ? () => {
                   document.body.style.cursor = 'pointer';
                 } : undefined)} 
+                onDoubleClick={buildMode ? (e) => {
+                  e.stopPropagation();
+                  placeFromPointer(e, handlePointerMove, () => {
+                    let faceNormal = e.face ? e.face.normal.clone().applyQuaternion(e.object.quaternion) : null;
+                    if (block.shape === 'path' || block.shape === 'rail' || isAgriShape(block.shape) || isTerrainShape(block.shape)) {
+                      e.point.y = block.pos[1] + 0.25;
+                      faceNormal = new THREE.Vector3(0, 1, 0);
+                    } else if (faceNormal && faceNormal.y > 0.1 && (block.shape === 'diagonal' || block.shape === 'slope')) {
+                      faceNormal.set(0, 1, 0);
+                    }
+                    handlePointerMove(e, faceNormal, { force: true });
+                  }, {
+                    force: true,
+                    layoutGround: isPlaceLayoutShape(block.shape)
+                      ? findLayoutGroundAt(e.point, placedBlocks, islandChunks)
+                      : null,
+                  });
+                  const state = useGameStore.getState();
+                  const shape = state.selectedShape;
+                  const canPlace = state.hoverPosition
+                    && shape !== 'edit'
+                    && shape !== 'eraser'
+                    && shape !== 'area_select'
+                    && !(shape === 'diagonal' && state.isDesigningDiagonal);
+                  if (canPlace) {
+                    state.placeBlockAtHover(state.hoverPosition);
+                  }
+                } : undefined}
                 onPointerOut={buildMode ? () => { document.body.style.cursor = 'auto'; } : () => { document.body.style.cursor = 'auto'; }}
                 onPointerDown={buildMode ? (e) => {
                   // タッチ操作では pointermove が先に発火しない場合があるため、

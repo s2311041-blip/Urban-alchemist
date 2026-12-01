@@ -17,14 +17,19 @@ const gaugeBarContainerStyle = (height = 12) => ({
   marginRight: '8px',
 });
 
-function gaugeBarStyle(percent, color, preview = false) {
-  return {
-    height: '100%',
-    width: `${Math.max(0, Math.min(100, percent))}%`,
-    background: color,
-    opacity: preview ? 0.55 : 1,
-    transition: 'width 0.35s ease, opacity 0.25s ease',
-  };
+function clampPercent(percent) {
+  return Math.max(0, Math.min(100, percent));
+}
+
+function mixWithWhite(hex, amount) {
+  const cleaned = String(hex).replace('#', '');
+  if (cleaned.length !== 6) return hex;
+  const n = parseInt(cleaned, 16);
+  const mix = (channel) => Math.round(channel + (255 - channel) * amount);
+  const r = mix((n >> 16) & 255);
+  const g = mix((n >> 8) & 255);
+  const b = mix(n & 255);
+  return `rgb(${r}, ${g}, ${b})`;
 }
 
 function formatDelta(delta) {
@@ -41,10 +46,11 @@ export function SatisfactionGaugePanel({
   showNumericDetail = false,
   title = null,
 }) {
-  const labelWidth = compact ? 72 : 108;
+  const labelWidth = compact ? 44 : 108;
   const fontSize = compact ? 11 : 13;
   const barHeight = showNumericDetail ? 14 : (compact ? 12 : 14);
-  const valueColumnWidth = showNumericDetail ? 108 : (compact ? 36 : 52);
+  const detailNumbers = showNumericDetail && baseline != null;
+  const valueColumnWidth = detailNumbers ? 108 : (compact ? 42 : 48);
 
   return (
     <div>
@@ -78,23 +84,62 @@ export function SatisfactionGaugePanel({
               {compact ? attr.shortLabel : attr.label}
             </div>
             <div style={gaugeBarContainerStyle(barHeight)}>
-              {baseline != null && (
-                <div style={{
-                  ...gaugeBarStyle(baseValue ?? 0, attr.color, true),
-                  position: 'absolute',
-                  left: 0,
-                  top: 0,
-                  bottom: 0,
-                  zIndex: 0,
-                }}
-                />
-              )}
-              <div style={{
-                ...gaugeBarStyle(value, attr.color, false),
-                position: 'relative',
-                zIndex: 1,
-              }}
-              />
+              {(() => {
+                const current = clampPercent(value);
+                const origin = baseline != null ? clampPercent(baseValue ?? 0) : null;
+                const rising = origin != null && current > origin;
+                const falling = origin != null && current < origin;
+                const solidEnd = rising ? origin : current;
+                return (
+                  <>
+                    {falling && (
+                      <div style={{
+                        position: 'absolute',
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: `${origin}%`,
+                        background: attr.color,
+                        opacity: 0.35,
+                      }}
+                      />
+                    )}
+                    <div style={{
+                      position: 'absolute',
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: `${solidEnd}%`,
+                      background: attr.color,
+                    }}
+                    />
+                    {rising && (
+                      <>
+                        <div style={{
+                          position: 'absolute',
+                          left: `${origin}%`,
+                          top: 0,
+                          bottom: 0,
+                          width: `${current - origin}%`,
+                          background: mixWithWhite(attr.color, 0.62),
+                        }}
+                        />
+                        <div style={{
+                          position: 'absolute',
+                          left: `${origin}%`,
+                          top: 0,
+                          bottom: 0,
+                          width: 2,
+                          marginLeft: -1,
+                          background: '#fff',
+                          zIndex: 3,
+                        }}
+                        />
+                      </>
+                    )}
+                  </>
+                );
+              })()}
               {showMinLine && (
                 <div style={{
                   position: 'absolute',
@@ -118,7 +163,7 @@ export function SatisfactionGaugePanel({
               lineHeight: 1.25,
             }}
             >
-              {showNumericDetail && baseline != null ? (
+              {detailNumbers ? (
                 <>
                   <span style={{ color: '#90a4ae', fontWeight: 600 }}>
                     {Math.round(baseValue ?? 0)}

@@ -1,11 +1,8 @@
 import React, { useState } from 'react';
 import { Hammer, ChevronRight } from 'lucide-react';
-import { ENABLE_FREE_BUILD_PLACE_PRESETS } from '../../constants/buildFeatureFlags';
 import { isNatureShape } from '../../constants/natureData';
-import { isAgriShape } from '../../constants/agriData';
 import { BuildBottomBarCollapsedFab } from './build/controlBottomBar/BuildBottomBarCollapsedFab';
 import { BuildPaletteTab } from './build/controlBottomBar/BuildPaletteTab';
-import { BuildUtilityTab } from './build/controlBottomBar/BuildUtilityTab';
 import { BuildBottomBarFooter } from './build/controlBottomBar/BuildBottomBarFooter';
 export const ControlBottomBar = ({
   undoStack, handleUndo,
@@ -14,8 +11,6 @@ export const ControlBottomBar = ({
   isDesigningDiagonal,
   selectedMaterial, setSelectedMaterial,
   selectedScale, setSelectedScale,
-  gridSnapping, setGridSnapping,
-  isDesigningInStudio, setIsDesigningInStudio,
   favorites, setFavorites,
   blockRotation, setBlockRotation,
   recentBlocks,
@@ -25,52 +20,29 @@ export const ControlBottomBar = ({
   startPlacingPreset,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [activeTab, setActiveTab] = useState('palette');
   const [manualPaletteMode, setManualPaletteMode] = useState('blocks');
-  const paletteMode = isNatureShape(selectedShape)
-    ? 'nature'
-    : isAgriShape(selectedShape)
-      ? 'agri'
-      : manualPaletteMode;
+  const paletteMode = manualPaletteMode;
 
   if (isCollapsed) {
     return <BuildBottomBarCollapsedFab onExpand={() => setIsCollapsed(false)} />;
   }
 
+  const selectShape = (shape) => {
+    handleSelectShape(shape);
+    setManualPaletteMode(isNatureShape(shape) ? 'nature' : 'blocks');
+  };
+
   const paletteTabProps = {
     paletteMode,
     setPaletteMode: setManualPaletteMode,
     selectedShape,
-    handleSelectShape,
+    handleSelectShape: selectShape,
     isDesigningDiagonal,
     selectedMaterial,
     setSelectedMaterial,
     selectedScale,
     setSelectedScale,
-    gridSnapping,
-    setGridSnapping,
-    isDesigningInStudio,
-    setIsDesigningInStudio,
     selectedEditBlockId,
-  };
-
-  const utilityTabProps = {
-    favorites,
-    setFavorites,
-    selectedShape,
-    selectedMaterial,
-    selectedScale,
-    blockRotation,
-    handleSelectShape,
-    setSelectedMaterial,
-    setSelectedScale,
-    setBlockRotation,
-    recentBlocks,
-    buildMode,
-    onSpawnPreset: (archetype) => {
-      if (!ENABLE_FREE_BUILD_PLACE_PRESETS || buildMode !== 'free') return;
-      startPlacingPreset?.(archetype);
-    },
   };
 
   const footerProps = {
@@ -154,50 +126,6 @@ export const ControlBottomBar = ({
       </div>
 
       <div style={{
-        display: 'flex',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-        background: 'rgba(0, 0, 0, 0.2)',
-      }}
-      >
-        <button
-          type="button"
-          onClick={() => setActiveTab('palette')}
-          style={{
-            flex: 1,
-            padding: '12px',
-            background: activeTab === 'palette' ? 'transparent' : 'rgba(0,0,0,0.2)',
-            color: activeTab === 'palette' ? '#00e5ff' : '#aaa',
-            border: 'none',
-            borderBottom: activeTab === 'palette' ? '2px solid #00e5ff' : 'none',
-            fontSize: '12px',
-            fontWeight: 'bold',
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
-        >
-          🎨 形状＆素材
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('utility')}
-          style={{
-            flex: 1,
-            padding: '12px',
-            background: activeTab === 'utility' ? 'transparent' : 'rgba(0,0,0,0.2)',
-            color: activeTab === 'utility' ? '#00e5ff' : '#aaa',
-            border: 'none',
-            borderBottom: activeTab === 'utility' ? '2px solid #00e5ff' : 'none',
-            fontSize: '12px',
-            fontWeight: 'bold',
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-          }}
-        >
-          ⚙️ 調整＆カスタム
-        </button>
-      </div>
-
-      <div style={{
         flex: 1,
         overflowY: 'auto',
         padding: '16px 20px',
@@ -206,11 +134,7 @@ export const ControlBottomBar = ({
         gap: '20px',
       }}
       >
-        {activeTab === 'palette' ? (
-          <BuildPaletteTab {...paletteTabProps} />
-        ) : (
-          <BuildUtilityTab {...utilityTabProps} />
-        )}
+        <BuildPaletteTab {...paletteTabProps} />
       </div>
 
       <BuildBottomBarFooter {...footerProps} />

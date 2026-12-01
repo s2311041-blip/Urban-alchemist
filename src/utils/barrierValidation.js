@@ -74,6 +74,15 @@ const bfsLongestDistance = (startKey, nodes) => {
   return longest;
 };
 
+export const getDetourNodeProgress = (pos, placedBlocks = [], radius = 6, scale = 'point') => {
+  const req = SCALE_PATH_REQUIREMENT[scale] ?? SCALE_PATH_REQUIREMENT.point;
+  if (!isVec3Array(pos)) return { current: 0, required: req.minNodeCount };
+  return {
+    current: collectPathNodesNear(pos, placedBlocks, radius).size,
+    required: req.minNodeCount,
+  };
+};
+
 export const hasDetourPath = (pos, placedBlocks = [], radius = 6, minNodeCount = 3, minLongestSteps = 2) => {
   if (!isVec3Array(pos)) return false;
   const nodes = collectPathNodesNear(pos, placedBlocks, radius);

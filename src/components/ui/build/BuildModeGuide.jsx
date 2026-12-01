@@ -59,7 +59,7 @@ export const BuildModeGuide = () => (
     </div>
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px' }}>
       <span style={{ color: '#ff5252', fontWeight: 'bold' }}>Esc</span>
-      <span>範囲選択 / 設計の解除</span>
+      <span>選択・設計の解除</span>
     </div>
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px' }}>
       <span style={{ color: '#00e5ff', fontWeight: 'bold' }}>?</span>

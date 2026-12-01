@@ -7,8 +7,8 @@ export const BuildBottomBarCollapsedFab = ({ onExpand }) => (
     onClick={onExpand}
     style={{
       position: 'absolute',
-      bottom: '25px',
-      right: '25px',
+      top: '15px',
+      right: '15px',
       width: '60px',
       height: '60px',
       borderRadius: '50%',

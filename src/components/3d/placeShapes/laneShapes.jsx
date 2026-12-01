@@ -431,6 +431,10 @@ export const renderLaneLayout = ({
         <boxGeometry args={[roadHalfW * 2, 0.06, ALLEY_LEN]} />
         <meshStandardMaterial color={style.asphaltColor} roughness={0.96} metalness={0.03} {...ghostProps(isGhost)} />
       </mesh>
+      <mesh position={[1.45, ROAD_Y, -3.7]} rotation={[0, -0.75, 0]} receiveShadow={castShadow}>
+        <boxGeometry args={[1.45, 0.06, 3.6]} />
+        <meshStandardMaterial color={style.asphaltColor} roughness={0.96} {...ghostProps(isGhost)} />
+      </mesh>
 
       {style.bleakMood && (
         <mesh position={[0, ROAD_Y + 0.04, 0]}>

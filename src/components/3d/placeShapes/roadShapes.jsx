@@ -331,6 +331,27 @@ export const renderRoadLayout = ({
         </group>
       ))}
 
+      {[-3.4, 3.4].map((x) => (
+        <mesh key={`highway-pillar-${x}`} position={[x, 1.7, 0.15]} castShadow={castShadow}>
+          <boxGeometry args={[0.7, 3.3, 0.7]} />
+          <meshStandardMaterial color="#90a4ae" roughness={0.8} {...ghostProps(isGhost)} />
+        </mesh>
+      ))}
+      <mesh position={[0, 3.25, 0.15]} castShadow={castShadow}>
+        <boxGeometry args={[9.2, 0.22, 1.7]} />
+        <meshStandardMaterial color="#607d8b" roughness={0.75} {...ghostProps(isGhost)} />
+      </mesh>
+      <group position={[4.6, FLOOR_Y, SOUTH_SW_Z + 0.15]}>
+        <mesh position={[0, 1.05, 0]} castShadow={castShadow}>
+          <boxGeometry args={[1.5, 0.08, 0.8]} />
+          <meshStandardMaterial color="#b0bec5" {...ghostProps(isGhost)} />
+        </mesh>
+        <mesh position={[0, 0.5, 0]}>
+          <boxGeometry args={[0.08, 1, 0.08]} />
+          <meshStandardMaterial color="#546e7a" {...ghostProps(isGhost)} />
+        </mesh>
+      </group>
+
       {[-2.2, 2.2].map((x) => (
         <group key={`bench-${x}`} position={[x, FLOOR_Y, SOUTH_SW_Z + 0.15]}>
           <mesh position={[0, 0.12, 0]} castShadow={castShadow}>

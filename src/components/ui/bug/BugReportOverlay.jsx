@@ -11,6 +11,7 @@ import {
   TARGET_GROUP_ICON_BY_LABEL,
   TIME_TAG_ICON_BY_LABEL,
 } from '../../../constants/barrierData';
+import { getWorkshopPlan } from '../../../constants/workshopChallenges';
 import {
   PLAN_CARD_ACCENT,
   BUG_REPORT_COPY,
@@ -23,11 +24,9 @@ import {
   getAffectedGroupsChipStyle,
   getPlanGridStyle,
   getPlanCardStyle,
-  getPlanOrdinalStyle,
 } from '../../../constants/ui/bugReportOverlay';
 import { Pictogram } from '../Pictogram';
 import { getSelectablePlansForQuest } from '../../../constants/tradeoffMatrix';
-import { getPlanRepairScale } from '../../../constants/improvementConstraints';
 import {
   DEFAULT_BARRIER_META,
   TYPE_TO_BARRIER_META,
@@ -39,9 +38,6 @@ import {
 import {
   getPlanPreviewDeltas,
 } from '../../../utils/planSatisfaction';
-import {
-  PlanSatisfactionDeltas,
-} from '../consensus/SatisfactionGaugePanel';
 import { IslandSatisfactionBlock } from '../consensus/IslandSatisfactionBlock';
 import { getPersona } from '../../../constants/personas';
 import { workshopPersonaKey } from '../../../store/helpers/workshopIslandSeed';
@@ -263,7 +259,7 @@ export const BugReportOverlay = ({
                     {BUG_REPORT_COPY.choosePlan}
                   </div>
                   <div style={getPlanGridStyle(selectablePlans.length)}>
-                    {selectablePlans.map((plan, idx) => {
+                    {selectablePlans.map((plan) => {
                       const active = selectedPlan === plan;
                       const isIgnorePlan = plan === IGNORE_PLAN_ID;
                       const isJokerPlan = plan === JOKER_PLAN_ID;
@@ -281,16 +277,16 @@ export const BugReportOverlay = ({
                         : isJokerPlan
                           ? JOKER_PLAN_DESCRIPTION
                           : getPlanContextDescription(effectiveNeedType, plan, bug.sourceAnnotationId);
-                      const typeNumber = selectablePlans
-                        .slice(0, idx)
-                        .filter((p) => p !== IGNORE_PLAN_ID && p !== JOKER_PLAN_ID)
-                        .length + 1;
-                      const planOrdinal = isIgnorePlan
-                        ? (active ? BUG_REPORT_COPY.selected : '無視')
+                      const buildHint = isIgnorePlan
+                        ? null
                         : isJokerPlan
-                          ? (active ? BUG_REPORT_COPY.selected : '独自案')
-                          : (active ? BUG_REPORT_COPY.selected : `型 ${typeNumber}`);
-                      const repairScale = isIgnorePlan || isJokerPlan ? null : getPlanRepairScale(plan);
+                          ? JOKER_PLAN_HINT
+                          : (getWorkshopPlan(bug.sourceAnnotationId, plan)?.clearText
+                            ?? getPlanHint(plan, bug.scale)
+                            ?? BUG_REPORT_COPY.planFallbackHint);
+                      const costLabel = isJokerPlan
+                        ? `${JOKER_BUDGET_MIN}〜${JOKER_BUDGET_MAX}`
+                        : String(cardDeltas?.budgetCost ?? 0);
                       return (
                         <button
                           key={plan}
@@ -305,54 +301,25 @@ export const BugReportOverlay = ({
                             <div style={BUG_REPORT_STYLE.planLabel}>
                               {contextLabel ?? PLAN_LABEL[plan] ?? plan}
                             </div>
-                            <div style={getPlanOrdinalStyle({ active, accent })}>
-                              {planOrdinal}
+                            <div style={{
+                              flexShrink: 0,
+                              fontSize: 16,
+                              fontWeight: 800,
+                              color: '#ffcc80',
+                              letterSpacing: '0.02em',
+                            }}
+                            >
+                              コスト {costLabel}
                             </div>
                           </div>
-                          <div style={{ fontSize: 13, color: '#b0bec5', marginBottom: 6, lineHeight: 1.4 }}>
+                          <div style={{ fontSize: 13, color: '#eceff1', marginBottom: 8, lineHeight: 1.45 }}>
                             {contextDescription ?? PLAN_DESCRIPTION[plan] ?? ''}
                           </div>
-                          {cardDeltas && (
-                            <div style={{ fontSize: 12, color: '#ffcc80', marginBottom: 4 }}>
-                              施策コスト
-                              {' '}
-                              {cardDeltas.budgetCost}
-                              {' '}
-                              <span style={{ color: '#90a4ae', fontWeight: 500 }}>（固定）</span>
+                          {buildHint && (
+                            <div style={{ fontSize: 11, color: '#90a4ae', lineHeight: 1.4 }}>
+                              建築内容：{buildHint}
                             </div>
                           )}
-                          {isJokerPlan && (
-                            <div style={{ fontSize: 12, color: '#ffcc80', marginBottom: 4 }}>
-                              施策コスト
-                              {' '}
-                              {JOKER_BUDGET_MIN}
-                              〜
-                              {JOKER_BUDGET_MAX}
-                              {' '}
-                              <span style={{ color: '#90a4ae', fontWeight: 500 }}>（話し合いで決める）</span>
-                            </div>
-                          )}
-                          {!isIgnorePlan && repairScale && (
-                            <div style={{ fontSize: 12, color: '#80deea', marginBottom: 4 }}>
-                              修理規模:
-                              {' '}
-                              {repairScale.label}
-                              {' '}
-                              · 上限
-                              {' '}
-                              {repairScale.maxBlocks}
-                              {' '}
-                              ブロック
-                            </div>
-                          )}
-                          <PlanSatisfactionDeltas deltas={cardDeltas?.deltas} />
-                          <div style={BUG_REPORT_STYLE.planHint}>
-                            {isIgnorePlan
-                              ? BUG_REPORT_COPY.ignorePlanHint
-                              : isJokerPlan
-                                ? JOKER_PLAN_HINT
-                                : (getPlanHint(plan, bug.scale) ?? BUG_REPORT_COPY.planFallbackHint)}
-                          </div>
                         </button>
                       );
                     })}

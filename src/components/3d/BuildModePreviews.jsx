@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { Html } from '@react-three/drei';
 import { useGameStore } from '../../store/useGameStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -9,6 +9,17 @@ import { isConnectableAgriShape } from '../../constants/agriData';
 import { isConnectableTerrainShape } from '../../constants/terrainData';
 import { getCardinalNeighbors } from '../../utils/gridNeighbors';
 import { PLACE_ARCHETYPE_LABELS } from '../../utils/placePresets';
+
+/** ゴーストは見た目だけ。クリックは地面や既存ブロックに通す。 */
+function NonInteractive({ children }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    ref.current?.traverse((obj) => {
+      obj.raycast = () => {};
+    });
+  });
+  return <group ref={ref}>{children}</group>;
+}
 
 export const BuildModePreviews = ({ islandChunks }) => {
   const {
@@ -25,6 +36,8 @@ export const BuildModePreviews = ({ islandChunks }) => {
     selectedAgriColors,
     selectedTerrainColors,
     selectedHoverboardColor,
+    selectedGlassColor,
+    poleAxis,
     isAdjustingSize,
     previewFixedPos,
     previewPositionOffset,
@@ -53,6 +66,8 @@ export const BuildModePreviews = ({ islandChunks }) => {
     selectedAgriColors: state.selectedAgriColors,
     selectedTerrainColors: state.selectedTerrainColors,
     selectedHoverboardColor: state.selectedHoverboardColor,
+    selectedGlassColor: state.selectedGlassColor,
+    poleAxis: state.poleAxis,
     isAdjustingSize: state.isAdjustingSize,
     previewFixedPos: state.previewFixedPos,
     previewPositionOffset: state.previewPositionOffset,
@@ -172,7 +187,7 @@ export const BuildModePreviews = ({ islandChunks }) => {
               })() : null}
 
               {areaAction && clipboardBlocks.length > 0 ? (
-                <group raycast={() => null}>
+                <NonInteractive>
                   {clipboardBlocks.map((b, i) => (
                     <Block 
                       key={`ghost-${i}`}
@@ -219,7 +234,7 @@ export const BuildModePreviews = ({ islandChunks }) => {
                       }
                     />
                   ))}
-                </group>
+                </NonInteractive>
               ) : null}
 
               {/* --- 1ブロックプレビュー --- */}
@@ -274,7 +289,7 @@ export const BuildModePreviews = ({ islandChunks }) => {
                 </mesh>
               ) : selectedShape === 'diagonal' ? (
                 !isDesigningDiagonal && customDiagonalPoints ? (
-                  <group raycast={() => null}>
+                  <NonInteractive>
                     <Block 
                       position={hoverPosition} 
                       shape="diagonal" 
@@ -286,15 +301,17 @@ export const BuildModePreviews = ({ islandChunks }) => {
                         [hoverPosition[0] + customDiagonalPoints[1][0], hoverPosition[1] + customDiagonalPoints[1][1], hoverPosition[2] + customDiagonalPoints[1][2]]
                       ]}
                     />
-                  </group>
+                  </NonInteractive>
                 ) : null
               ) : (
                 selectedShape !== 'area_select' && (!isAdjustingSize || !previewFixedPos) ? (
-                  <group raycast={() => null}>
+                  <NonInteractive>
                     <Block 
                       position={hoverPosition} 
                       shape={selectedShape} 
-                      material={selectedMaterial} 
+                      material={selectedMaterial}
+                      glassColor={selectedMaterial === 'glass' ? selectedGlassColor : null}
+                      poleAxis={selectedShape === 'pole' ? poleAxis : 'vertical'}
                       rotation={blockRotation} 
                       scale={selectedScale} 
                       isGhost={true}
@@ -318,7 +335,7 @@ export const BuildModePreviews = ({ islandChunks }) => {
                           : null
                       }
                     />
-                  </group>
+                  </NonInteractive>
                 ) : null
               )}
             </>

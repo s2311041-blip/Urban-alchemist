@@ -1,11 +1,49 @@
 import { useCallback, useRef } from 'react';
 import { isTerrainShape, normalizeTerrainShape } from '../constants/terrainData';
-import { computeTerrainPlacementY, getIslandTopYAt, snapTerrainPosition } from '../utils/terrainPlacement';
+import { getIslandTopYAt, snapTerrainPosition } from '../utils/terrainPlacement';
 import { useGameStore } from '../store/useGameStore';
 import { snapManualQuestPosition } from '../store/helpers/questLifecycle';
 import { commitQuestPlacement } from '../store/helpers/questPlacement';
 import { setTimedToast } from '../store/helpers/uiFeedback';
 import { findClosestBlock } from '../store/helpers/blockProtection';
+
+const nearestCellCenter = (value, gridSize) => (
+  Math.round((value - gridSize / 2) / gridSize) * gridSize + gridSize / 2
+);
+
+const findPoleNode = (object) => {
+  let node = object;
+  while (node) {
+    if (node.userData?.blockShape === 'pole') return node;
+    node = node.parent;
+  }
+  return null;
+};
+
+/** 水平の丸柱は「置いたマスから向いている隣のマス」まで届く。カーソルがその区間に入る起点を選ぶ。 */
+const snapPoleXZ = (x, z, rotation, poleAxis, gridSize) => {
+  let snapX = nearestCellCenter(x, gridSize);
+  let snapZ = nearestCellCenter(z, gridSize);
+  if (poleAxis !== 'horizontal') return [snapX, snapZ];
+  const quarter = ((Math.round((rotation || 0) / 90) % 4) + 4) % 4;
+  const dirX = [0, 1, 0, -1][quarter];
+  const dirZ = [1, 0, -1, 0][quarter];
+  const covers = (anchor, value, dir) => {
+    const end = anchor + dir * gridSize;
+    const min = Math.min(anchor, end) - 0.001;
+    const max = Math.max(anchor, end) + 0.001;
+    return value >= min && value <= max;
+  };
+  if (dirX !== 0) {
+    const base = snapX;
+    snapX = [base, base - dirX * gridSize].find((anchor) => covers(anchor, x, dirX)) ?? base;
+  }
+  if (dirZ !== 0) {
+    const base = snapZ;
+    snapZ = [base, base - dirZ * gridSize].find((anchor) => covers(anchor, z, dirZ)) ?? base;
+  }
+  return [snapX, snapZ];
+};
 
 /**
  * 建築・クエスト配置時の地面クリック / ポインタ移動（ホバー位置・消去/編集ターゲット）
@@ -126,8 +164,17 @@ export function useBuildPointerPlacement() {
     }
     const gridSize = 0.5;
     const point = e.point.clone();
+    const placingPole = current.selectedShape === 'pole';
+    const hitPole = findPoleNode(e.object);
+    const stackingOnPole = Boolean(
+      hitPole?.userData?.blockPos
+      && !placingPole
+      && current.selectedShape !== 'eraser'
+      && current.selectedShape !== 'edit'
+      && current.selectedShape !== 'area_select',
+    );
     const isTallTree = current.selectedShape === 'street_tree' || current.selectedShape === 'canopy_tree';
-    if (normal) {
+    if (normal && !placingPole && !stackingOnPole) {
       if (current.selectedShape !== 'eraser' && current.selectedShape !== 'edit') {
         const lift = isTallTree ? 0.08 : (0.25 * current.selectedScale[1]);
         point.add(normal.clone().multiplyScalar(lift));
@@ -147,10 +194,17 @@ export function useBuildPointerPlacement() {
       && current.selectedShape !== 'eraser'
       && current.selectedShape !== 'area_select';
 
-    if (current.gridSnapping) {
-      const snapX = Math.floor(point.x / gridSize) * gridSize + (gridSize / 2);
+    {
+      const [poleSnapX, poleSnapZ] = placingPole
+        ? snapPoleXZ(point.x, point.z, current.blockRotation, current.poleAxis, gridSize)
+        : [null, null];
+      const snapX = placingPole
+        ? poleSnapX
+        : Math.floor(point.x / gridSize) * gridSize + (gridSize / 2);
       const snapY = Math.floor(point.y / gridSize) * gridSize + (gridSize / 2);
-      const snapZ = Math.floor(point.z / gridSize) * gridSize + (gridSize / 2);
+      const snapZ = placingPole
+        ? poleSnapZ
+        : Math.floor(point.z / gridSize) * gridSize + (gridSize / 2);
 
       if (terrainSelected) {
         finalPos = snapTerrainPosition(terrainShape, current.selectedScale, snapX, snapZ, current.islandChunks);
@@ -163,6 +217,20 @@ export function useBuildPointerPlacement() {
         const treeBottomLocal = current.selectedShape === 'canopy_tree' ? -0.27 : -0.21;
         const y = Number((topY - treeBottomLocal * sy + 0.01).toFixed(3));
         finalPos = [snapX, y, snapZ];
+      } else if (stackingOnPole) {
+        const polePos = hitPole.userData.blockPos;
+        const sy = Number.isFinite(current.selectedScale?.[1]) ? current.selectedScale[1] : 1;
+        const poleScaleY = Number.isFinite(hitPole.userData.blockScale?.[1]) ? hitPole.userData.blockScale[1] : 1;
+        const supportTop = hitPole.userData.poleAxis === 'horizontal'
+          ? polePos[1] - 0.15 * poleScaleY
+          : polePos[1] + 0.25 * poleScaleY;
+        finalPos = [
+          nearestCellCenter(e.point.x, gridSize),
+          supportTop + (0.25 * sy),
+          nearestCellCenter(e.point.z, gridSize),
+        ];
+      } else if (hitPole?.userData?.blockPos && current.poleAxis === 'horizontal') {
+        finalPos = [snapX, hitPole.userData.blockPos[1], snapZ];
       } else if (options.onLayoutSurface || (normal && normal.y > 0.5)) {
         // レイアウト形状（プリセット）の上、または既存ブロックの上面に乗せる場合はYスナップを無効化し、表面にピッタリ沿わせる
         // これにより、高さが半端なプリセット上でもブロックが浮かず、さらにその上に積む時も綺麗に重なる
@@ -173,25 +241,6 @@ export function useBuildPointerPlacement() {
         const minY = (current.selectedShape === 'path' || current.selectedShape === 'rail') ? 0.01 : (0.25 * (current.selectedShape === 'eraser' || current.selectedShape === 'edit' ? 1.0 : current.selectedScale[1]));
         finalPos = [snapX, sandSeaPlaceMode ? snapY : Math.max(minY, snapY), snapZ];
       }
-    } else if (terrainSelected) {
-      const topY = getIslandTopYAt(point.x, point.z, current.islandChunks);
-      const y = computeTerrainPlacementY(terrainShape, current.selectedScale, topY);
-      finalPos = [point.x, y, point.z];
-    } else if (current.selectedShape === 'ferry_dock') {
-      const topY = getIslandTopYAt(point.x, point.z, current.islandChunks);
-      finalPos = [point.x, topY + 0.25, point.z];
-    } else if (isTallTree) {
-      const topY = getIslandTopYAt(point.x, point.z, current.islandChunks);
-      const sy = Number.isFinite(current.selectedScale?.[1]) ? current.selectedScale[1] : 1;
-      const treeBottomLocal = current.selectedShape === 'canopy_tree' ? -0.27 : -0.21;
-      const y = Number((topY - treeBottomLocal * sy + 0.01).toFixed(3));
-      finalPos = [point.x, y, point.z];
-    } else if (options.onLayoutSurface || (normal && normal.y > 0.5)) {
-      const bottomY = Math.round(e.point.y * 1000) / 1000;
-      finalPos = [point.x, bottomY + (0.25 * current.selectedScale[1]), point.z];
-    } else {
-      const minY = (current.selectedShape === 'path' || current.selectedShape === 'rail') ? 0.01 : (0.25 * (current.selectedShape === 'eraser' || current.selectedShape === 'edit' ? 1.0 : current.selectedScale[1]));
-      finalPos = [point.x, sandSeaPlaceMode ? point.y : Math.max(minY, point.y), point.z];
     }
 
     const prevHover = current.hoverPosition;

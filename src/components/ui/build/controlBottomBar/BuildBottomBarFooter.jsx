@@ -14,6 +14,7 @@ export const BuildBottomBarFooter = (props) => {
   } = props;
   const store = useGameStore(useShallow(state => ({
     finishEditingInStudio: state.finishEditingInStudio,
+    poleAxis: state.poleAxis,
   })));
   return (
     <>
@@ -67,9 +68,15 @@ export const BuildBottomBarFooter = (props) => {
         {selectedShape !== 'eraser' && selectedShape !== 'edit' && selectedShape !== 'diagonal' && (
           <div style={{ fontSize: '10px', color: '#aaa', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <div style={{ display: 'flex', gap: '8px' }}>
-              <span>🔄 【F】で回転</span>
-              <span>⏪ 【Q/W/E/R】でショートカット</span>
+              <span>🔄 【F】で90度回転</span>
             </div>
+            {selectedShape === 'pole' && (
+              <span>
+                {store.poleAxis === 'horizontal'
+                  ? '水平は、置いたマスの中心から隣のマスの中心まで届きます。Fで向きを変えます'
+                  : '垂直はマスの中心に立ちます。寝かせるときは「水平」'}
+              </span>
+            )}
             {(selectedShape === 'hill' || selectedShape === 'mountain') && (
               <span>🏔️ 丘は段差とスロープを登って頂上へ行けます</span>
             )}

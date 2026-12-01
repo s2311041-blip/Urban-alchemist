@@ -9,6 +9,9 @@ import { commitQuestPlacement } from '../store/helpers/questPlacement';
 export function useBuildKeyboardShortcuts({ showBuildShortcutsRef, setShowBuildShortcuts }) {
   useEffect(() => {
     const handleKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+
       const current = useGameStore.getState();
       if (!current.buildMode) return;
 
@@ -85,7 +88,8 @@ export function useBuildKeyboardShortcuts({ showBuildShortcutsRef, setShowBuildS
         return;
       }
 
-      if (e.code === 'KeyF') {
+      if (e.code === 'KeyF' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
         store.setBlockRotation((store.blockRotation + 90) % 360);
         return;
       }
@@ -106,9 +110,6 @@ export function useBuildKeyboardShortcuts({ showBuildShortcutsRef, setShowBuildS
         }
       }
 
-      if (e.code === 'KeyS' && e.shiftKey) {
-        store.setSelectedShape('area_select');
-      }
       if (e.code === 'KeyP' && !e.shiftKey) {
         store.setSelectedMaterial('mana');
       }
@@ -153,7 +154,7 @@ export function useBuildKeyboardShortcuts({ showBuildShortcutsRef, setShowBuildS
         }
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [setShowBuildShortcuts, showBuildShortcutsRef]);
 }

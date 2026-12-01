@@ -4,15 +4,96 @@ import {
   normalizePlanId,
 } from '../constants/barrierData';
 import {
+  countShapesNear,
   countShapesNearByScale,
   getBlocksNear,
+  getDetourNodeProgress,
   getRadiusByScale,
   hasDetourPathByScale,
   hasFerryRoute,
   hasShapeNearByScale,
 } from './barrierValidation';
 import { findBugById } from './bugIds';
+import { getWorkshopPlan } from '../constants/workshopChallenges';
 import { JOKER_PLAN_ID, getJokerRequiredBlocks } from './jokerPlan';
+
+const blockMatchesNeed = (block, need) => {
+  if (block?.shape !== need.shape) return false;
+  if (need.poleAxis === 'horizontal') return block.poleAxis === 'horizontal';
+  if (need.poleAxis === 'vertical') return block.poleAxis !== 'horizontal';
+  return true;
+};
+
+const countBuildNeed = (blocks, need) => blocks.filter((block) => blockMatchesNeed(block, need)).length;
+
+const workshopBuildProgress = (bug, placedBlocks) => {
+  const plan = getWorkshopPlan(bug?.sourceAnnotationId, normalizePlanId(bug?.chosenPlan));
+  if (!Array.isArray(plan?.build) || plan.build.length === 0) return null;
+  const radius = getRadiusByScale(bug.scale ?? 'point', BUG_RESOLVE_RADIUS);
+  const near = getBlocksNear(bug.pos, placedBlocks, radius);
+  return plan.build.map((need) => ({
+    name: need.name,
+    current: countBuildNeed(near, need),
+    required: need.count,
+  }));
+};
+
+const requirementByScale = {
+  point: { hardFixCount: 1, maintenancePathCount: 2, signPathCount: 1, careBenchCount: 1, careLightCount: 1 },
+  line: { hardFixCount: 2, maintenancePathCount: 4, signPathCount: 2, careBenchCount: 1, careLightCount: 2 },
+  area: { hardFixCount: 3, maintenancePathCount: 5, signPathCount: 3, careBenchCount: 2, careLightCount: 2 },
+};
+
+export const getResolutionProgress = (bug, placedBlocks = [], context = {}) => {
+  if (!bug?.chosenPlan || !Array.isArray(bug.pos)) return [];
+  const plan = normalizePlanId(bug.chosenPlan);
+  const workshopProgress = workshopBuildProgress(bug, placedBlocks);
+  if (workshopProgress) return workshopProgress;
+  const scale = bug.scale ?? 'point';
+  const req = requirementByScale[scale] ?? requirementByScale.point;
+  const radius = getRadiusByScale(scale, BUG_RESOLVE_RADIUS);
+  const count = (shapes) => countShapesNear(bug.pos, placedBlocks, shapes, radius);
+
+  if (plan === JOKER_PLAN_ID) {
+    return [{
+      name: 'ブロック',
+      current: getBlocksNear(bug.pos, placedBlocks, radius).length,
+      required: getJokerRequiredBlocks(context.jokerBudgetCost),
+    }];
+  }
+  if (plan === 'lighting') {
+    return [{ name: '街灯', current: count(['light_pole']), required: req.careLightCount }];
+  }
+  if (plan === 'hard_fix') {
+    return [{ name: '段差の解消', current: count(['slope', 'half']), required: req.hardFixCount }];
+  }
+  if (plan === 'detour_path') {
+    const detour = getDetourNodeProgress(bug.pos, placedBlocks, radius, scale);
+    return [{ name: '歩道', current: detour.current, required: detour.required }];
+  }
+  if (plan === 'maintenance') {
+    return [
+      { name: 'ベンチ', current: count(['bench']), required: req.careBenchCount },
+      { name: '歩道', current: count(['path']), required: req.maintenancePathCount },
+    ];
+  }
+  if (plan === 'sign_info') {
+    return [{ name: '案内看板', current: count(['sign_post']), required: 1 }];
+  }
+  if (plan === 'care_point') {
+    return [
+      { name: 'ベンチ', current: count(['bench']), required: req.careBenchCount },
+      { name: '街灯', current: count(['light_pole']), required: req.careLightCount },
+    ];
+  }
+  if (plan === 'mobility_support') {
+    return [
+      { name: 'ベンチ', current: count(['bench']), required: req.careBenchCount },
+      { name: '歩道', current: count(['path']), required: req.signPathCount },
+    ];
+  }
+  return [];
+};
 
 export const evaluateBugResolution = (bug, placedBlocks = [], context = {}) => {
   if (!bug) {
@@ -26,14 +107,20 @@ export const evaluateBugResolution = (bug, placedBlocks = [], context = {}) => {
   }
 
   const plan = normalizePlanId(bug.chosenPlan);
+  const workshopProgress = workshopBuildProgress(bug, placedBlocks);
+  if (workshopProgress) {
+    const workshop = getWorkshopPlan(bug.sourceAnnotationId, plan);
+    if (workshopProgress.every((item) => item.current >= item.required)) {
+      return { ok: true, message: 'この不満は解決しました。', planId: plan };
+    }
+    return {
+      ok: false,
+      message: workshop?.clearText ?? 'まだ条件を満たしていません。',
+      planId: plan,
+    };
+  }
   const scale = bug.scale ?? 'point';
   let ok = false;
-
-  const requirementByScale = {
-    point: { hardFixCount: 1, maintenancePathCount: 2, signPathCount: 1, careBenchCount: 1, careLightCount: 1 },
-    line: { hardFixCount: 2, maintenancePathCount: 4, signPathCount: 2, careBenchCount: 1, careLightCount: 2 },
-    area: { hardFixCount: 3, maintenancePathCount: 5, signPathCount: 3, careBenchCount: 2, careLightCount: 2 },
-  };
   const req = requirementByScale[scale] ?? requirementByScale.point;
 
   if (plan === JOKER_PLAN_ID) {

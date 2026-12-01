@@ -21,6 +21,7 @@ export const buildStandardBlockPayload = ({
   selectedTerrainColors,
   selectedHoverboardColor,
   selectedGlassColor,
+  poleAxis,
   islandChunks,
 }) => {
   const naturePayload = isNatureShape(selectedShape)
@@ -59,6 +60,7 @@ export const buildStandardBlockPayload = ({
     material: selectedMaterial,
     ...(selectedMaterial === 'glass' && selectedGlassColor ? { glassColor: selectedGlassColor } : {}),
     rotation: blockRotation,
+    ...(selectedShape === 'pole' ? { poleAxis: poleAxis === 'horizontal' ? 'horizontal' : 'vertical' } : {}),
     scale: [...selectedScale],
     ...(naturePayload && Object.keys(naturePayload).length > 0 ? { nature: naturePayload } : {}),
     ...(agriPayload && Object.keys(agriPayload).length > 0 ? { agri: agriPayload } : {}),

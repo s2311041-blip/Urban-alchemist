@@ -22,37 +22,37 @@ export const TUTORIAL_SCENARIO = [
     speaker: '副市長',
     role: 'システム',
     color: '#90caf9',
-    text: '着任早々ですが問題です。駅前の『空き地』をどう整備するかで、市民が揉めています！',
+    text: '着任早々ですが、今この街のあちこちで、道の使い方や設備をめぐって市民の意見がぶつかっています！',
   },
   {
     speaker: rush.name,
     role: rush.role,
     attributeKey: 'link',
-    text: '空き地なんてアスファルトで固めて『近道（ショートカット）』にしようぜ！駅までの時間が惜しいんだ！',
+    text: '俺たちは毎日急いでるんだ！自転車でも徒歩でも、邪魔なものなくスムーズに通り抜けられる道にしてくれよ！',
   },
   {
     speaker: quiet.name,
     role: quiet.role,
     attributeKey: 'livability',
-    text: 'とんでもない！抜け道なんかにしたら、自転車がビュンビュン通って騒々しくなるじゃろうが！',
+    text: 'とんでもない！通り抜け優先にしたら、自転車がスピードを出して家の前をビュンビュン通って危ないし騒々しいじゃろうが！',
   },
   {
     speaker: rest.name,
     role: rest.role,
     attributeKey: 'place',
-    text: 'じゃあ、ベンチを置いて『みんなの広場』にしましょうよ！夜まで語り明かせるように明るい街灯もつけて！',
+    text: 'それに、街にはベンチを置いてみんなで休んだりおしゃべりしたりできる場所も欲しいですよ。夜も安心なように明るい照明もつけて！',
   },
   {
     speaker: quiet.name,
     role: quiet.role,
     attributeKey: 'livability',
-    text: 'やめてくれ！夜中まで若者が騒いで、街灯が眩しくて一睡もできなくなる！',
+    text: 'それも困る！夜遅くまで人が集まって騒がれたり、街灯が眩しすぎたりしたら落ち着いて眠れんよ！',
   },
   {
     speaker: guard.name,
     role: guard.role,
     attributeKey: 'inclusive',
-    text: 'あの…私はただ、ガタガタの道を直して、安全に通れるようにしてほしいだけなんですが…',
+    text: 'あの…私はただ、放置自転車や危険な場所のない、誰もが安心して通れる道にしてほしいだけなんですが…',
   },
   {
     speaker: '副市長',
@@ -64,7 +64,7 @@ export const TUTORIAL_SCENARIO = [
     speaker: '副市長',
     role: 'システム',
     color: '#90caf9',
-    text: '市長、あなたの仕事は彼ら全員の不満を聞き、予算内で『誰の願いを叶え、誰に我慢してもらうか』を決断することです。さあ、街の声に耳を傾けてください！',
+    text: '市長、あなたの仕事は街に届いた4つの声を聞き、予算内で『誰の願いを叶え、誰に我慢してもらうか』を決断することです。さあ、マップ上の声に耳を傾けてください！',
   },
 ];
 
@@ -136,31 +136,39 @@ export function listIslandClearFailures(satisfaction) {
     .map((attr) => ({ key: attr.key, label: attr.shortLabel, value: sat[attr.key] }));
 }
 
-/** 四つとも手を打ったあとに、どれかが20未満なら失敗の結び。20ちょうどはクリア。 */
-export function buildWorkshopGameOverScenario(satisfaction) {
+/** 四つとも手を打ったあとに、どれかが20未満、または残予算が0未満なら失敗の結び。20ちょうどと残予算0はクリア。 */
+export function buildWorkshopGameOverScenario(satisfaction, remainingBudget = null) {
   const failed = listIslandClearFailures(satisfaction);
-  const detail = failed.map((attr) => `${attr.label}が${attr.value}`).join('、');
+  const budgetFailed = Number.isFinite(remainingBudget) && remainingBudget < 0;
+  const details = [
+    ...failed.map((attr) => `${attr.label}が${attr.value}`),
+    ...(budgetFailed ? [`残予算が${remainingBudget}`] : []),
+  ];
+  const reason = budgetFailed
+    ? 'どれか一つでも20を切る、または残予算が0を下回ると、この街は成り立ちません。ゲームオーバーです。'
+    : 'どれか一つでも20を切ると、この街は成り立ちません。ゲームオーバーです。';
   return [
     {
       speaker: '副市長',
       role: 'システム',
       color: '#ef9a9a',
-      text: `四つの声には、すべて手を打ちました。しかし、${detail}です。`,
+      text: `四つの声には、すべて手を打ちました。しかし、${details.join('、')}です。`,
     },
     {
       speaker: '副市長',
       role: 'システム',
       color: '#ef9a9a',
-      text: 'どれか一つでも20を切ると、この街は成り立ちません。ゲームオーバーです。',
+      text: reason,
     },
   ];
 }
 
-export function appendWorkshopEnding(feedback, bugs = [], satisfaction = null) {
+export function appendWorkshopEnding(feedback, bugs = [], satisfaction = null, remainingBudget = null) {
   const list = Array.isArray(bugs) ? bugs : [];
   if (list.length === 0 || list.some((bug) => !bug?.solved)) return feedback;
-  const ending = satisfaction != null && listIslandClearFailures(satisfaction).length > 0
-    ? buildWorkshopGameOverScenario(satisfaction)
+  const budgetFailed = Number.isFinite(remainingBudget) && remainingBudget < 0;
+  const ending = (satisfaction != null && listIslandClearFailures(satisfaction).length > 0) || budgetFailed
+    ? buildWorkshopGameOverScenario(satisfaction, remainingBudget)
     : WORKSHOP_ENDING_SCENARIO;
   if (Array.isArray(feedback)) return [...feedback, ...ending];
   return ending;
