@@ -19,6 +19,15 @@ import { createDefaultPlacedBlocks } from '../../utils/placePresets'
 import { normalizeCompetition } from '../../constants/competitionData'
 import { DEFAULT_ISLAND_SATISFACTION } from '../../constants/satisfactionAttributes'
 
+/** 路地の道のど真ん中に立てていた鉄柱。課題の中身を表していないので外す。 */
+const isLegacyLaneIronMarker = (block) => (
+  block?.presetLocked
+  && block?.presetArchetype === 'lane'
+  && block?.shape === 'block'
+  && block?.material === 'iron'
+  && block?.presetNeedType === 'S'
+);
+
 /** 駅前の左右に敷いていた低い歩道。床との段差になるので、保存済み配置からも外す。 */
 const isLegacyPlazaSidePath = (block) => (
   block?.presetLocked
@@ -38,7 +47,7 @@ export const createInitialState = (savedData) => {
     : workshopSeed.islandChunks;
   let placedBlocks = hasCurrentWorkshopSeed ? (savedData?.placedBlocks || []) : workshopSeed.placedBlocks;
   if (Array.isArray(placedBlocks)) {
-    placedBlocks = placedBlocks.filter((block) => !isLegacyPlazaSidePath(block));
+    placedBlocks = placedBlocks.filter((block) => !isLegacyPlazaSidePath(block) && !isLegacyLaneIronMarker(block));
   }
   if (Array.isArray(placedBlocks) && placedBlocks.length > 0) {
     const existingArchetypes = new Set(placedBlocks.map(b => b.presetArchetype).filter(Boolean));

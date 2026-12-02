@@ -57,8 +57,9 @@ export const PLACE_PRESET_TEMPLATES = {
   },
 
   /**
-   * 参照: バス停・駅前.png
-   * 動線: 駅・時計塔(-Z) → 歩行者広場 → ロータリー車道(+Z)
+   * 参照: 潮見駅前
+   * -Z 駅舎、中央が広場、+Z が道。左手にバス停、右手に建物。
+   * 点字ブロックの上に自転車・バイクがまたがる。
    */
   plaza: {
     base: [
@@ -76,8 +77,9 @@ export const PLACE_PRESET_TEMPLATES = {
   },
 
   /**
-   * 参照: 道路.png
-   * 主軸 X（東西）、Z=0 が車道。歩道は南北、中央に横断歩道
+   * 参照: 高架下の交差（歩道橋・橋脚・信号・バス停・スーパー）
+   * -Z が高架の奥、+Z が手前の歩道。-X にスーパーと歩道橋、+X に車道。
+   * 橋脚はスロープ出口・信号・バス停が交わる地点。
    */
   road: {
     base: [
@@ -95,8 +97,8 @@ export const PLACE_PRESET_TEMPLATES = {
   },
 
   /**
-   * 参照: 街区道.png
-   * 主軸 Z（路地の奥行き）、両側に店舗・住宅が立ち並ぶ細道
+   * 参照: 夜の住宅街
+   * 手前が一本道、奥で左右に分かれる Y字路
    */
   lane: {
     base: [
@@ -104,7 +106,6 @@ export const PLACE_PRESET_TEMPLATES = {
     ],
     accents: {
       V: [{ shape: 'half', material: 'stone', offset: [0, -4.5], scale: [1.2, 1, 1] }],
-      S: [{ shape: 'block', material: 'iron', offset: [0, 3.8], scale: [0.5, 1.2, 0.5] }],
       P: [{ shape: 'half', material: 'stone', offset: [0, 2.2], scale: [1.2, 1, 1] }],
       C: [{ shape: 'bench', material: 'wood', offset: [0.6, -1.2], scale: [1, 1, 1] }],
     },
@@ -143,7 +144,7 @@ export const PLACE_PRESET_TEMPLATES = {
   },
 
   /**
-   * 水辺：池＋曲がった川、護岸・木橋・遊歩道
+   * 水辺：手前で二股。あいだを川が横切り、高架は前後
    */
   waterfront: {
     base: [

@@ -236,7 +236,9 @@ export function useBuildPointerPlacement() {
         // これにより、高さが半端なプリセット上でもブロックが浮かず、さらにその上に積む時も綺麗に重なる
         // 浮動小数点誤差を防ぐため、100分の1ミリ単位で丸める
         const bottomY = Math.round(e.point.y * 1000) / 1000;
-        finalPos = [snapX, bottomY + (0.25 * current.selectedScale[1]), snapZ];
+        const scaleY = Number.isFinite(current.selectedScale?.[1]) ? current.selectedScale[1] : 1;
+        const footDrop = current.selectedShape === 'bench' ? 0.425 : 0.25;
+        finalPos = [snapX, bottomY + footDrop * scaleY, snapZ];
       } else {
         const minY = (current.selectedShape === 'path' || current.selectedShape === 'rail') ? 0.01 : (0.25 * (current.selectedShape === 'eraser' || current.selectedShape === 'edit' ? 1.0 : current.selectedScale[1]));
         finalPos = [snapX, sandSeaPlaceMode ? snapY : Math.max(minY, snapY), snapZ];

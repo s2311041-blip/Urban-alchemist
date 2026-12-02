@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Text, Edges } from '@react-three/drei';
+import { Edges } from '@react-three/drei';
 import { RigidBody, CuboidCollider } from '@react-three/rapier';
 import * as THREE from 'three';
 import { TransformControls } from '@react-three/drei';
@@ -83,6 +83,39 @@ import {
 } from './placeShapes/commerceShapes';
 import { MergedLayout } from './MergedLayout';
 
+
+const makeSignTexture = (label) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#263238';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const lines = String(label).split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 3);
+  const fontSize = lines.some((line) => line.length > 8) ? 64 : 84;
+  ctx.font = `bold ${fontSize}px "Hiragino Sans", "Yu Gothic", sans-serif`;
+  const startY = canvas.height / 2 - ((lines.length - 1) * (fontSize + 8)) / 2;
+  lines.forEach((line, index) => {
+    ctx.fillText(line, canvas.width / 2, startY + index * (fontSize + 8), 480);
+  });
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+};
+
+const SignFaceText = ({ text, position, size }) => {
+  const texture = useMemo(() => makeSignTexture(text), [text]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return (
+    <mesh position={position}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial map={texture} transparent toneMapped={false} />
+    </mesh>
+  );
+};
 
 export const Block = React.memo(({
   id,
@@ -699,19 +732,12 @@ export const Block = React.memo(({
           <boxGeometry args={[0.6 * sx, 0.04 * sy, 0.01]} />
           <meshStandardMaterial color="#546e7a" emissive="#90a4ae" emissiveIntensity={isGhost ? 0.1 : 0.25} />
         </mesh>
-        {/* 文字の描画 */}
         {text && (
-          <Text
-            position={[0, 0.8 * sy, 0.035 * sz + 0.001]} // 板の表面よりわずかに手前
-            fontSize={0.15 * sx}
-            color="#263238"
-            anchorX="center"
-            anchorY="middle"
-            maxWidth={0.7 * sx} // はみ出ないように改行
-            textAlign="center"
-          >
-            {text}
-          </Text>
+          <SignFaceText
+            text={text}
+            position={[0, 0.8 * sy, 0.035 * sz + 0.004]}
+            size={[0.72 * sx, 0.4 * sy]}
+          />
         )}
       </group>
     );

@@ -4,15 +4,30 @@ import { CuboidCollider } from '@react-three/rapier';
 const WALK = { stationWalk: true };
 const MESH_Y_OFFSET = -0.24;
 const FLOOR_Y = 0.1;
-/** 岸芝生より少し低く、くぼみの中で見える高さ */
-const WATER_SURFACE_Y = 0.092;
-const WATER_DEPTH = 0.16;
-const GRASS_Y = FLOOR_Y + 0.012;
 const colliderY = (localY) => localY + MESH_Y_OFFSET;
+
+const CONCRETE = '#c4bfb6';
+const PILLAR_COLOR = '#d7d1c4';
+
+// +Z が手前（立つ場所）、-Z が奥。川は X 方向（進行方向に対して横）、高架は Z 方向。
+const RIVER = { x: -1.45, z: -1.2, w: 5.2, d: 1.35 };
+const PLAZA = { x: 0.15, z: 2.05, w: 10.4, d: 5.1 };
+const LEFT_PATH = { x: -3.55, z: -3.25, w: 3.5, d: 2.5 };
+const RIGHT_PATH = { x: 3.25, z: -1.85, w: 4.1, d: 5.1 };
+const SIDE_PATH = { x: -4.85, z: -0.9, w: 1.05, d: 3.2 };
+const DECK = { x: 2.85, z: -1.15, w: 4.7, d: 7.3, h: 0.28 };
+const PILLARS = [
+  { x: 1.05, z: 1.55, half: 0.34 },
+  { x: 1.05, z: -1.25, half: 0.36 },
+  { x: 1.05, z: -3.65, half: 0.32 },
+  { x: 4.65, z: 0.85, half: 0.32 },
+  { x: 4.65, z: -1.85, half: 0.34 },
+  { x: 4.65, z: -3.85, half: 0.3 },
+];
 
 const ghostProps = (isGhost, opacity = 1) => ({
   transparent: isGhost,
-  opacity: isGhost ? opacity : opacity,
+  opacity: isGhost ? 0.62 : opacity,
 });
 
 const interactionProps = (handlers) => ({
@@ -23,380 +38,216 @@ const interactionProps = (handlers) => ({
   onDoubleClick: handlers.onDoubleClick,
 });
 
-const WalkFloor = ({ args, position, isGhost, castShadow, color = '#9ccc65' }) => (
+const WalkFloor = ({ args, position, isGhost, castShadow, color = CONCRETE }) => (
   <mesh position={position} receiveShadow={castShadow} userData={WALK}>
     <boxGeometry args={args} />
-    <meshStandardMaterial color={color} roughness={0.88} {...ghostProps(isGhost)} />
+    <meshStandardMaterial color={color} roughness={0.9} {...ghostProps(isGhost)} />
   </mesh>
 );
 
-/** くぼ地の水（renderOrder で岸より手前に描画） */
-const WaterBody = ({ pos, args, isGhost, castShadow, isPond = false }) => {
-  const [w, , d] = args;
-  const surfaceOpacity = isGhost ? 0.55 : 0.92;
-  return (
-    <group position={pos}>
-      <mesh position={[0, -WATER_DEPTH * 0.55, 0]} receiveShadow={castShadow}>
-        <boxGeometry args={[w * 0.96, WATER_DEPTH, d * 0.96]} />
-        <meshStandardMaterial color="#01579b" roughness={0.95} {...ghostProps(isGhost, 0.95)} />
-      </mesh>
-      <mesh position={[0, -WATER_DEPTH * 0.2, 0]} receiveShadow={castShadow}>
-        <boxGeometry args={[w * 0.94, WATER_DEPTH * 0.5, d * 0.94]} />
-        <meshStandardMaterial
-          color="#0288d1"
-          transparent
-          opacity={isGhost ? 0.4 : 0.78}
-          roughness={0.12}
-          metalness={0.08}
-        />
-      </mesh>
-      <mesh position={[0, 0.018, 0]} receiveShadow={castShadow} renderOrder={8}>
-        <boxGeometry args={[w * 0.99, 0.032, d * 0.99]} />
-        <meshStandardMaterial
-          color={isPond ? '#29b6f6' : '#4fc3f7'}
-          emissive="#81d4fa"
-          emissiveIntensity={isGhost ? 0.12 : 0.35}
-          roughness={0.04}
-          metalness={0.4}
-          transparent
-          opacity={surfaceOpacity}
-          depthWrite={false}
-        />
-      </mesh>
-    </group>
-  );
-};
+const floorCollider = (key, slab, sx, sy, sz) => (
+  <CuboidCollider
+    key={key}
+    args={[(slab.w / 2) * sx, 0.038, (slab.d / 2) * sz]}
+    position={[slab.x * sx, colliderY(FLOOR_Y) * sy, slab.z * sz]}
+  />
+);
 
-/** 水盤の下だけの土台（全面芝生は敷かない） */
-const EARTH_BASE = { pos: [0, FLOOR_Y - 0.045, 0], args: [10, 0.04, 9] };
+const ENTRY_STEPS = 3;
 
-/**
- * 岸の芝生だけ（池・川の上には重ねない。隣接板は 0.08m 重ねて隙間を防ぐ）
- * WATER_SPECS の外側だけ（水面上に芝生を載せない）
- */
-const GRASS_BANKS = [
-  { pos: [-3.02, GRASS_Y, 0], args: [3.35, 0.052, 9.12] },
-  { pos: [3.42, GRASS_Y, 3.02], args: [2.85, 0.052, 2.92] },
-  { pos: [3.42, GRASS_Y, -2.68], args: [2.85, 0.052, 3.38] },
-  { pos: [0, GRASS_Y, -4.08], args: [9.6, 0.052, 1.58] },
-  { pos: [-2.35, GRASS_Y, 4.18], args: [2.15, 0.052, 1.48] },
-  { pos: [3.12, GRASS_Y, 4.18], args: [2.45, 0.052, 1.48] },
-  { pos: [-3.55, GRASS_Y, -3.55], args: [1.05, 0.052, 1.0] },
-  { pos: [-1.55, GRASS_Y, 2.05], args: [0.95, 0.052, 1.45] },
-  { pos: [2.38, GRASS_Y, 0.15], args: [1.45, 0.052, 1.0] },
-];
-
-const buildEndEntryMeshes = (zStart, isGhost, castShadow) => (
-  Array.from({ length: 3 }, (_, i) => (
+const buildEntryMeshes = (isGhost, castShadow) => (
+  Array.from({ length: ENTRY_STEPS }, (_, i) => (
     <mesh
-      key={`wf-entry-${zStart}-${i}`}
-      position={[0, 0.03 + 0.05 * (i + 0.5), zStart + (zStart < 0 ? 0.28 * i : -0.28 * i)]}
+      key={`wf-entry-${i}`}
+      position={[0.4, 0.03 + 0.05 * (i + 0.5), 4.7 + 0.28 * i]}
       receiveShadow={castShadow}
       userData={WALK}
     >
-      <boxGeometry args={[2, 0.05, 0.28]} />
+      <boxGeometry args={[3.6, 0.05, 0.28]} />
       <meshStandardMaterial color="#bdbdbd" roughness={0.82} {...ghostProps(isGhost)} />
     </mesh>
   ))
 );
 
-const buildEndEntryColliders = (zStart, sx, sy, sz) => (
-  Array.from({ length: 3 }, (_, i) => (
+const buildEntryColliders = (sx, sy, sz) => (
+  Array.from({ length: ENTRY_STEPS }, (_, i) => (
     <CuboidCollider
-      key={`wf-entry-col-${zStart}-${i}`}
-      args={[0.95 * sx, 0.025, 0.12 * sz]}
-      position={[
-        0,
-        colliderY(0.03 + 0.05 * (i + 0.5)) * sy,
-        (zStart + (zStart < 0 ? 0.28 * i : -0.28 * i)) * sz,
-      ]}
+      key={`wf-entry-col-${i}`}
+      args={[1.8 * sx, 0.025, 0.14 * sz]}
+      position={[0.4 * sx, colliderY(0.03 + 0.05 * (i + 0.5)) * sy, (4.7 + 0.28 * i) * sz]}
     />
   ))
 );
 
-/**
- * 水盤の単一ソース（護岸石もここから自動生成）
- * cx/cz=中心, w/d=幅/奥行き（X/Z）
- */
-const WATER_SPECS = [
-  { id: 'pond', cx: 1.15, cz: 2.75, w: 4.75, d: 3.35, pond: true },
-  { id: 'river', cx: 0.35, cz: -0.45, w: 1.5, d: 4.95 },
-  { id: 'branchEw', cx: -2.1, cz: -3.05, w: 3.2, d: 1.5 },
-  { id: 'branchNs', cx: -3.35, cz: -1.6, w: 1.3, d: 2.75 },
-];
+const Tree = ({ position, isGhost, castShadow, scale = 1 }) => (
+  <group position={position} scale={scale}>
+    <mesh position={[0, FLOOR_Y + 0.65, 0]} castShadow={castShadow}>
+      <boxGeometry args={[0.16, 1.2, 0.16]} />
+      <meshStandardMaterial color="#5d4037" {...ghostProps(isGhost)} />
+    </mesh>
+    <mesh position={[0, FLOOR_Y + 1.55, 0]} castShadow={castShadow}>
+      <boxGeometry args={[1.15, 0.9, 1.15]} />
+      <meshStandardMaterial color="#2e7d32" roughness={0.88} {...ghostProps(isGhost)} />
+    </mesh>
+  </group>
+);
 
-const SHORE_INSET = 0.11;
-const SHORE_THICK = 0.2;
-const SHORE_HEIGHT = 0.1;
-const SHORE_Y = FLOOR_Y + 0.055;
-const BRIDGE_Z = -0.5;
-const BRIDGE_GAP_HALF = 0.85;
+const StreetLamp = ({ position, isGhost, castShadow }) => (
+  <group position={position}>
+    <mesh position={[0, FLOOR_Y + 1.45, 0]} castShadow={castShadow}>
+      <boxGeometry args={[0.07, 2.9, 0.07]} />
+      <meshStandardMaterial color="#546e7a" {...ghostProps(isGhost)} />
+    </mesh>
+    <mesh position={[0.22, FLOOR_Y + 2.85, 0]}>
+      <boxGeometry args={[0.48, 0.05, 0.08]} />
+      <meshStandardMaterial color="#546e7a" {...ghostProps(isGhost)} />
+    </mesh>
+    <mesh position={[0.42, FLOOR_Y + 2.76, 0]}>
+      <boxGeometry args={[0.16, 0.08, 0.14]} />
+      <meshStandardMaterial color="#ffe082" emissive="#ffcc80" emissiveIntensity={0.45} {...ghostProps(isGhost)} />
+    </mesh>
+  </group>
+);
 
-const toWaterSegments = (specs) => specs.map((s) => ({
-  pos: [s.cx, WATER_SURFACE_Y, s.cz],
-  args: [s.w, 0.12, s.d],
-  pond: s.pond,
-}));
+const renderRiver = ({ isGhost, castShadow }) => (
+  <group position={[RIVER.x, 0.02, RIVER.z]}>
+    <mesh position={[0, 0.015, 0]} receiveShadow={castShadow}>
+      <boxGeometry args={[RIVER.w, 0.06, RIVER.d]} />
+      <meshStandardMaterial color="#0277bd" roughness={0.32} metalness={0.12} {...ghostProps(isGhost, 0.94)} />
+    </mesh>
+    <mesh position={[0, 0.05, 0]}>
+      <boxGeometry args={[RIVER.w - 0.18, 0.02, RIVER.d - 0.16]} />
+      <meshStandardMaterial color="#4fc3f7" roughness={0.08} metalness={0.28} transparent opacity={isGhost ? 0.35 : 0.72} />
+    </mesh>
+  </group>
+);
 
-const bounds = (s) => ({
-  l: s.cx - s.w / 2,
-  r: s.cx + s.w / 2,
-  b: s.cz - s.d / 2,
-  t: s.cz + s.d / 2,
-});
+const renderBridge = ({ isGhost, castShadow }) => (
+  <group position={[-2.55, FLOOR_Y, RIVER.z]}>
+    <mesh position={[0, 0.07, 0]} castShadow={castShadow} receiveShadow={castShadow}>
+      <boxGeometry args={[1.35, 0.08, RIVER.d + 0.45]} />
+      <meshStandardMaterial color="#8d6e63" roughness={0.82} {...ghostProps(isGhost)} />
+    </mesh>
+    {[-0.55, 0.55].map((x) => (
+      <mesh key={`bridge-rail-${x}`} position={[x, 0.32, 0]}>
+        <boxGeometry args={[0.05, 0.4, RIVER.d + 0.2]} />
+        <meshStandardMaterial color="#6d4c41" {...ghostProps(isGhost)} />
+      </mesh>
+    ))}
+  </group>
+);
 
-const overlaps1D = (a0, a1, b0, b1, min = 0.2) => Math.min(a1, b1) - Math.max(a0, b0) > min;
-
-const subtractSpan = (spans, cutStart, cutEnd) => {
-  const out = [];
-  spans.forEach(([a, b]) => {
-    if (cutEnd <= a || cutStart >= b) out.push([a, b]);
-    else {
-      if (cutStart > a) out.push([a, cutStart]);
-      if (cutEnd < b) out.push([cutEnd, b]);
-    }
-  });
-  return out.filter(([a, b]) => b - a > 0.12);
-};
-
-const carveGap = (spans, gapCenter, gapHalf) => {
-  if (gapCenter == null) return spans;
-  return subtractSpan(spans, gapCenter - gapHalf, gapCenter + gapHalf);
-};
-
-/** 各辺で隣接水盤と重なる区間を除き、外側だけの護岸区間を求める */
-const getExposedSpans = (spec, specs, side) => {
-  const me = bounds(spec);
-  let spans = side === 'north' || side === 'south'
-    ? [[me.l, me.r]]
-    : [[me.b, me.t]];
-
-  specs.forEach((other) => {
-    if (other.id === spec.id) return;
-    const o = bounds(other);
-    if (side === 'north' && overlaps1D(me.l, me.r, o.l, o.r) && o.b <= me.t && o.t >= me.t - 0.45) {
-      spans = subtractSpan(spans, Math.max(me.l, o.l), Math.min(me.r, o.r));
-    }
-    if (side === 'south' && overlaps1D(me.l, me.r, o.l, o.r) && o.t >= me.b && o.b <= me.b + 0.45) {
-      spans = subtractSpan(spans, Math.max(me.l, o.l), Math.min(me.r, o.r));
-    }
-    if (side === 'east' && overlaps1D(me.b, me.t, o.b, o.t) && o.l <= me.r && o.r >= me.r - 0.45) {
-      spans = subtractSpan(spans, Math.max(me.b, o.b), Math.min(me.t, o.t));
-    }
-    if (side === 'west' && overlaps1D(me.b, me.t, o.b, o.t) && o.r >= me.l && o.l <= me.l + 0.45) {
-      spans = subtractSpan(spans, Math.max(me.b, o.b), Math.min(me.t, o.t));
-    }
-  });
-
-  if (side === 'east' || side === 'west') {
-    spans = carveGap(spans, spec.id === 'river' ? BRIDGE_Z : null, BRIDGE_GAP_HALF);
+const renderFence = ({ isGhost, castShadow }) => {
+  const posts = [];
+  for (let i = 0; i < 4; i += 1) {
+    const x = RIVER.x - RIVER.w / 2 + 0.7 + i * 1.15;
+    posts.push([-0.55, x], [0.55, x]);
   }
-  return spans;
-};
-
-const pushShoreStones = (stones, specId, side, spans, fixedCoord, horizontal) => {
-  spans.forEach(([a, b], i) => {
-    const len = b - a;
-    stones.push({
-      key: `${specId}-${side}-${i}`,
-      pos: horizontal
-        ? [(a + b) / 2, SHORE_Y, fixedCoord]
-        : [fixedCoord, SHORE_Y, (a + b) / 2],
-      args: horizontal
-        ? [len + SHORE_THICK, SHORE_HEIGHT, SHORE_THICK]
-        : [SHORE_THICK, SHORE_HEIGHT, len + SHORE_THICK],
-    });
-  });
-};
-
-/** 水盤の外周だけに護岸石を配置 */
-const buildShorelineFromWater = (specs) => {
-  const stones = [];
-  specs.forEach((spec) => {
-    const me = bounds(spec);
-    pushShoreStones(stones, spec.id, 'n', getExposedSpans(spec, specs, 'north'), me.t + SHORE_INSET, true);
-    pushShoreStones(stones, spec.id, 's', getExposedSpans(spec, specs, 'south'), me.b - SHORE_INSET, true);
-    pushShoreStones(stones, spec.id, 'e', getExposedSpans(spec, specs, 'east'), me.r + SHORE_INSET, false);
-    pushShoreStones(stones, spec.id, 'w', getExposedSpans(spec, specs, 'west'), me.l - SHORE_INSET, false);
-  });
-  return stones;
-};
-
-const WATER_SEGMENTS = toWaterSegments(WATER_SPECS);
-const SHORELINE = buildShorelineFromWater(WATER_SPECS);
-
-const ReedCluster = ({ x, z, isGhost, castShadow }) => (
-  <group position={[x, FLOOR_Y + 0.02, z]}>
-    {[-0.12, 0, 0.14].map((ox, i) => (
-      <mesh key={`reed-${i}`} position={[ox, 0.25, 0]} castShadow={castShadow}>
-        <boxGeometry args={[0.03, 0.5, 0.03]} />
-        <meshStandardMaterial color="#558b2f" roughness={0.85} {...ghostProps(isGhost)} />
-      </mesh>
-    ))}
-  </group>
-);
-
-const BankTree = ({ x, z, willow = false, isGhost, castShadow }) => (
-  <group position={[x, FLOOR_Y, z]}>
-    <mesh position={[0, 0.45, 0]} castShadow={castShadow}>
-      <cylinderGeometry args={[willow ? 0.1 : 0.12, 0.15, 0.9, 8]} />
-      <meshStandardMaterial color="#5d4037" roughness={0.9} {...ghostProps(isGhost)} />
-    </mesh>
-    {willow ? (
-      <>
-        <mesh position={[0, 1.1, 0.15]} castShadow={castShadow}>
-          <sphereGeometry args={[0.55, 12, 10]} />
-          <meshStandardMaterial color="#7cb342" roughness={0.82} {...ghostProps(isGhost, 0.9)} />
+  return (
+    <>
+      {posts.map(([zSide, x]) => (
+        <mesh key={`fence-${zSide}-${x}`} position={[x, FLOOR_Y + 0.28, RIVER.z + zSide * (RIVER.d / 2 + 0.08)]} castShadow={castShadow}>
+          <boxGeometry args={[0.06, 0.48, 0.06]} />
+          <meshStandardMaterial color="#8d6e63" {...ghostProps(isGhost)} />
         </mesh>
-        {[-0.35, 0.2, 0.4].map((ox, i) => (
-          <mesh key={`willow-${i}`} position={[ox, 0.7, 0.2 + i * 0.1]} castShadow={castShadow}>
-            <boxGeometry args={[0.04, 0.6, 0.04]} />
-            <meshStandardMaterial color="#689f38" roughness={0.85} {...ghostProps(isGhost, 0.85)} />
-          </mesh>
-        ))}
-      </>
-    ) : (
-      <mesh position={[0, 1.2, 0]} castShadow={castShadow}>
-        <sphereGeometry args={[0.6, 12, 10]} />
-        <meshStandardMaterial color="#66bb6a" roughness={0.82} {...ghostProps(isGhost)} />
-      </mesh>
-    )}
-  </group>
-);
+      ))}
+      {[-1, 1].map((side) => (
+        <mesh key={`fence-rail-${side}`} position={[RIVER.x + 0.3, FLOOR_Y + 0.46, RIVER.z + side * (RIVER.d / 2 + 0.08)]}>
+          <boxGeometry args={[3.6, 0.05, 0.05]} />
+          <meshStandardMaterial color="#a1887f" {...ghostProps(isGhost)} />
+        </mesh>
+      ))}
+    </>
+  );
+};
 
-/** 本川（Z方向）を東西に渡る橋 */
-const WoodenBridge = ({ x, z, isGhost, castShadow }) => (
-  <group position={[x, FLOOR_Y + 0.08, z]}>
-    <mesh position={[0, 0.06, 0]} receiveShadow={castShadow} userData={WALK}>
-      <boxGeometry args={[2.5, 0.1, 1.35]} />
-      <meshStandardMaterial color="#8d6e63" roughness={0.85} {...ghostProps(isGhost)} />
+const renderClock = ({ isGhost, castShadow }) => (
+  <group position={[-0.35, FLOOR_Y, -2.55]}>
+    <mesh position={[0, 1.2, 0]} castShadow={castShadow}>
+      <boxGeometry args={[0.08, 2.4, 0.08]} />
+      <meshStandardMaterial color="#546e7a" {...ghostProps(isGhost)} />
     </mesh>
-    {[-0.58, 0.58].map((bz) => (
-      <mesh key={`rail-${bz}`} position={[0, 0.22, bz]} castShadow={castShadow}>
-        <boxGeometry args={[2.4, 0.22, 0.06]} />
-        <meshStandardMaterial color="#6d4c41" roughness={0.88} {...ghostProps(isGhost)} />
-      </mesh>
-    ))}
-    {[-0.95, -0.35, 0.25, 0.95].map((bx) => (
-      <mesh key={`plank-${bx}`} position={[bx, 0.02, 0]} castShadow={castShadow}>
-        <boxGeometry args={[0.1, 0.06, 1.15]} />
-        <meshStandardMaterial color="#795548" roughness={0.9} {...ghostProps(isGhost)} />
-      </mesh>
-    ))}
-  </group>
-);
-
-const Bench = ({ x, z, rot = 0, isGhost, castShadow }) => (
-  <group position={[x, FLOOR_Y, z]} rotation={[0, rot, 0]}>
-    <mesh position={[0, 0.12, 0]} castShadow={castShadow}>
-      <boxGeometry args={[1.1, 0.08, 0.4]} />
-      <meshStandardMaterial color="#6d4c41" roughness={0.85} {...ghostProps(isGhost)} />
+    <mesh position={[0, 2.25, 0.05]} castShadow={castShadow}>
+      <boxGeometry args={[0.62, 0.62, 0.06]} />
+      <meshStandardMaterial color="#fafafa" {...ghostProps(isGhost)} />
     </mesh>
-    <mesh position={[0, -0.02, -0.2]} castShadow={castShadow}>
-      <boxGeometry args={[1.1, 0.35, 0.06]} />
-      <meshStandardMaterial color="#5d4037" roughness={0.9} {...ghostProps(isGhost)} />
+    <mesh position={[0.1, 2.25, 0.09]}>
+      <boxGeometry args={[0.2, 0.035, 0.02]} />
+      <meshStandardMaterial color="#37474f" {...ghostProps(isGhost)} />
+    </mesh>
+    <mesh position={[0, 2.36, 0.09]}>
+      <boxGeometry args={[0.035, 0.18, 0.02]} />
+      <meshStandardMaterial color="#37474f" {...ghostProps(isGhost)} />
     </mesh>
   </group>
 );
 
-const DockDeck = ({ x, z, isGhost, castShadow }) => (
-  <group position={[x, FLOOR_Y + 0.02, z]}>
-    <mesh receiveShadow={castShadow} userData={WALK}>
-      <boxGeometry args={[1.8, 0.06, 1.2]} />
-      <meshStandardMaterial color="#a1887f" roughness={0.82} {...ghostProps(isGhost)} />
+const renderSteps = ({ isGhost, castShadow }) => (
+  Array.from({ length: 4 }, (_, i) => (
+    <mesh
+      key={`water-step-${i}`}
+      position={[-4.35, 0.125 - 0.02 * i, 1.05 - 0.36 * i]}
+      receiveShadow={castShadow}
+      userData={WALK}
+    >
+      <boxGeometry args={[2.15, 0.08, 0.34]} />
+      <meshStandardMaterial color={i % 2 ? '#8f8b84' : '#a39e96'} roughness={0.92} {...ghostProps(isGhost)} />
     </mesh>
-    {[-0.7, 0.7].map((pz) => (
-      <mesh key={`dock-post-${pz}`} position={[0, -0.08, pz]} castShadow={castShadow}>
-        <boxGeometry args={[0.1, 0.2, 0.1]} />
-        <meshStandardMaterial color="#5d4037" {...ghostProps(isGhost)} />
-      </mesh>
-    ))}
-  </group>
+  ))
 );
 
 /**
- * 水辺：池と曲がった川、護岸石、木製橋、葦、遊歩道
+ * 高架下の水辺。手前で道が左右に分かれ、あいだを川が横切る。
+ * 高速道路は前後（Z）。床の上面はローカル Y=0.138。
  */
 export const renderWaterfrontLayout = ({
   isGhost, meshPosition, meshRotation, handlers, castShadow, isBuilding, nightFactor,
-}) => (
-  <group position={meshPosition} rotation={meshRotation} {...interactionProps(handlers)}>
-    {buildEndEntryMeshes(-4.5, isGhost, castShadow)}
-    {buildEndEntryMeshes(4.5, isGhost, castShadow)}
+}) => {
+  const deckY = FLOOR_Y + 3.15 + DECK.h / 2;
+  return (
+    <group position={meshPosition} rotation={meshRotation} {...interactionProps(handlers)}>
+      {buildEntryMeshes(isGhost, castShadow)}
+      <WalkFloor args={[PLAZA.w, 0.076, PLAZA.d]} position={[PLAZA.x, FLOOR_Y, PLAZA.z]} isGhost={isGhost} castShadow={castShadow} />
+      <WalkFloor args={[LEFT_PATH.w, 0.076, LEFT_PATH.d]} position={[LEFT_PATH.x, FLOOR_Y, LEFT_PATH.z]} isGhost={isGhost} castShadow={castShadow} color="#b7b2a8" />
+      <WalkFloor args={[RIGHT_PATH.w, 0.076, RIGHT_PATH.d]} position={[RIGHT_PATH.x, FLOOR_Y, RIGHT_PATH.z]} isGhost={isGhost} castShadow={castShadow} />
+      <WalkFloor args={[SIDE_PATH.w, 0.076, SIDE_PATH.d]} position={[SIDE_PATH.x, FLOOR_Y, SIDE_PATH.z]} isGhost={isGhost} castShadow={castShadow} color="#b7b2a8" />
 
-    <WalkFloor
-      args={EARTH_BASE.args}
-      position={EARTH_BASE.pos}
-      isGhost={isGhost}
-      castShadow={castShadow}
-      color="#4e6b3a"
-    />
-    {GRASS_BANKS.map((grass, i) => (
-      <WalkFloor
-        key={`grass-bank-${i}`}
-        args={grass.args}
-        position={grass.pos}
-        isGhost={isGhost}
-        castShadow={castShadow}
-        color="#8bc34a"
-      />
-    ))}
-    <WalkFloor args={[2.2, 0.05, 7]} position={[-3.8, GRASS_Y + 0.003, 0.5]} isGhost={isGhost} castShadow={castShadow} color="#d7ccc8" />
-    <WalkFloor args={[2, 0.05, 2.5]} position={[3.5, GRASS_Y + 0.003, -2]} isGhost={isGhost} castShadow={castShadow} color="#bcaaa4" />
+      {renderRiver({ isGhost, castShadow })}
+      {renderBridge({ isGhost, castShadow })}
+      {renderFence({ isGhost, castShadow })}
+      {renderSteps({ isGhost, castShadow })}
+      {renderClock({ isGhost, castShadow })}
 
-    {WATER_SEGMENTS.map((seg, i) => (
-      <WaterBody
-        key={`water-${i}`}
-        pos={seg.pos}
-        args={seg.args}
-        isGhost={isGhost}
-        castShadow={castShadow}
-        isPond={seg.pond}
-      />
-    ))}
+      <Tree position={[5.15, 0, -0.35]} isGhost={isGhost} castShadow={castShadow} scale={1.15} />
+      <Tree position={[5.05, 0, -2.55]} isGhost={isGhost} castShadow={castShadow} scale={1.25} />
+      <Tree position={[-4.7, 0, -3.35]} isGhost={isGhost} castShadow={castShadow} scale={0.85} />
+      <Tree position={[-1.7, 0, -3.55]} isGhost={isGhost} castShadow={castShadow} scale={0.95} />
 
-    {SHORELINE.map((edge) => (
-      <mesh key={edge.key} position={edge.pos} receiveShadow={castShadow} castShadow={castShadow}>
-        <boxGeometry args={edge.args} />
-        <meshStandardMaterial color="#bdbdbd" roughness={0.88} metalness={0.05} {...ghostProps(isGhost)} />
+      <StreetLamp position={[-4.15, 0, 2.15]} isGhost={isGhost} castShadow={castShadow} />
+      <StreetLamp position={[4.15, 0, 0.35]} isGhost={isGhost} castShadow={castShadow} />
+      <StreetLamp position={[3.55, 0, -3.15]} isGhost={isGhost} castShadow={castShadow} />
+
+      {PILLARS.map((pillar) => (
+        <mesh key={`wf-pillar-${pillar.x}-${pillar.z}`} position={[pillar.x, FLOOR_Y + 1.55, pillar.z]} castShadow={castShadow}>
+          <boxGeometry args={[pillar.half * 2, 3.1, pillar.half * 2]} />
+          <meshStandardMaterial color={PILLAR_COLOR} roughness={0.82} {...ghostProps(isGhost)} />
+        </mesh>
+      ))}
+      <mesh position={[DECK.x, deckY, DECK.z]} castShadow={castShadow} receiveShadow={castShadow}>
+        <boxGeometry args={[DECK.w, DECK.h, DECK.d]} />
+        <meshStandardMaterial color="#cfc8ba" roughness={0.78} {...ghostProps(isGhost)} />
       </mesh>
-    ))}
-
-    <WoodenBridge x={0.35} z={-0.5} isGhost={isGhost} castShadow={castShadow} />
-    <DockDeck x={2.8} z={3.8} isGhost={isGhost} castShadow={castShadow} />
-
-    <BankTree x={-3.5} z={2.5} willow isGhost={isGhost} castShadow={castShadow} />
-    <BankTree x={3.8} z={0.5} isGhost={isGhost} castShadow={castShadow} />
-    <BankTree x={-3.2} z={-3.5} isGhost={isGhost} castShadow={castShadow} />
-    <BankTree x={3.5} z={-3.2} isGhost={isGhost} castShadow={castShadow} />
-
-    <ReedCluster x={-1.2} z={1.8} isGhost={isGhost} castShadow={castShadow} />
-    <ReedCluster x={2.5} z={1.2} isGhost={isGhost} castShadow={castShadow} />
-    <ReedCluster x={-3} z={-2.2} isGhost={isGhost} castShadow={castShadow} />
-    <ReedCluster x={0.2} z={-3.8} isGhost={isGhost} castShadow={castShadow} />
-
-    {[-3.2, 3.2].map((x) => (
-      <mesh key={`express-pillar-${x}`} position={[x, 1.65, 0.6]} castShadow={castShadow}>
-        <boxGeometry args={[0.6, 3.2, 0.6]} />
-        <meshStandardMaterial color="#90a4ae" roughness={0.8} {...ghostProps(isGhost)} />
+      <mesh position={[DECK.x, deckY - 0.18, DECK.z]}>
+        <boxGeometry args={[DECK.w - 0.25, 0.06, DECK.d - 0.2]} />
+        <meshStandardMaterial color="#9a9488" roughness={0.9} {...ghostProps(isGhost)} />
       </mesh>
-    ))}
-    <mesh position={[0, 3.15, 0.6]} castShadow={castShadow}>
-      <boxGeometry args={[11, 0.24, 2.5]} />
-      <meshStandardMaterial color="#546e7a" roughness={0.75} {...ghostProps(isGhost)} />
-    </mesh>
 
-    <Bench x={-3.5} z={0} rot={0.4} isGhost={isGhost} castShadow={castShadow} />
-    <Bench x={3.2} z={-1.5} rot={-0.3} isGhost={isGhost} castShadow={castShadow} />
-
-    {!isGhost && !isBuilding && (
-      <>
-        <pointLight position={[1, 1.5, 2.5]} distance={6} intensity={0.08 + nightFactor * 0.2} color="#b3e5fc" />
-        <pointLight position={[-2, 1.2, -1]} distance={5} intensity={0.06 + nightFactor * 0.15} color="#e1f5fe" />
-      </>
-    )}
-  </group>
-);
+      {!isGhost && !isBuilding && (
+        <pointLight position={[2.4, 2.6, 0.2]} distance={10} intensity={0.16 + nightFactor * 0.3} color="#fff8e1" />
+      )}
+    </group>
+  );
+};
 
 export const WATERFRONT_SHAPE_IDS = ['waterfront_layout'];
 
@@ -407,25 +258,23 @@ export const getWaterfrontMeshPosition = (shape) => (
 );
 
 export const getWaterfrontWalkColliders = (shape, sx, sy, sz) => {
-  if (shape === 'waterfront_layout') {
-    return (
-      <>
-        {buildEndEntryColliders(-4.5, sx, sy, sz)}
-        {buildEndEntryColliders(4.5, sx, sy, sz)}
-        {GRASS_BANKS.map((grass, i) => (
-          <CuboidCollider
-            key={`wf-grass-col-${i}`}
-            args={[(grass.args[0] * 0.5) * sx, 0.04 * sy, (grass.args[2] * 0.5) * sz]}
-            position={[grass.pos[0] * sx, colliderY(FLOOR_Y) * sy, grass.pos[2] * sz]}
-          />
-        ))}
-        <CuboidCollider args={[1.05 * sx, 0.04, 3.4 * sz]} position={[-3.8 * sx, colliderY(FLOOR_Y) * sy, 0.5 * sz]} />
-        <CuboidCollider args={[1.2 * sx, 0.04, 0.65 * sz]} position={[0.35 * sx, colliderY(FLOOR_Y + 0.08) * sy, -0.5 * sz]} />
-        <CuboidCollider args={[0.85 * sx, 0.04, 0.55 * sz]} position={[2.8 * sx, colliderY(FLOOR_Y) * sy, 3.8 * sz]} />
-      </>
-    );
-  }
-  return null;
+  if (shape !== 'waterfront_layout') return null;
+  return (
+    <>
+      {buildEntryColliders(sx, sy, sz)}
+      {floorCollider('plaza', PLAZA, sx, sy, sz)}
+      {floorCollider('left', LEFT_PATH, sx, sy, sz)}
+      {floorCollider('right', RIGHT_PATH, sx, sy, sz)}
+      {floorCollider('side', SIDE_PATH, sx, sy, sz)}
+      {PILLARS.map((pillar) => (
+        <CuboidCollider
+          key={`wf-pillar-col-${pillar.x}-${pillar.z}`}
+          args={[pillar.half * sx, 1.55 * sy, pillar.half * sz]}
+          position={[pillar.x * sx, colliderY(FLOOR_Y + 1.55) * sy, pillar.z * sz]}
+        />
+      ))}
+    </>
+  );
 };
 
 export const getWaterfrontCollider = (shape, sx, sy, sz) => getWaterfrontWalkColliders(shape, sx, sy, sz);

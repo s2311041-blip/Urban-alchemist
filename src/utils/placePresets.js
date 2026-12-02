@@ -79,6 +79,8 @@ export const layoutSurfaceWorldY = (block) => {
 const computeYForShape = (shape, topY) => {
   if (shape === 'path' || shape === 'rail') return Number((topY + 0.01).toFixed(3));
   if (shape === 'half' || shape === 'slope') return Number((topY + 0.25).toFixed(3));
+  // レイアウト床は島上面より 0.25 高い。ベンチの脚の下端は原点から 0.425 下。
+  if (shape === 'bench') return Number((topY + 0.675).toFixed(3));
   if (shape === 'ferry_dock') return Number((topY + 0.25).toFixed(3));
   if (typeof shape === 'string' && shape.endsWith('_layout')) return layoutBlockY(shape, topY);
   if (shape?.startsWith?.('station_')) return Number((topY + 0.25).toFixed(3));

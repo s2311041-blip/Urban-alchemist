@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react'
+import React, { useMemo, useState, useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { BakeShadows, OrbitControls, ContactShadows, Html } from '@react-three/drei'
 import { Physics } from '@react-three/rapier'
@@ -40,6 +40,33 @@ import { findLayoutGroundAt, selectLayoutSurfaceHit } from '../../utils/placeLay
 
 // We will use standard React-Three-Drei useKeyboardControls if imported.
 import { useKeyboardControls } from '@react-three/drei'
+
+/** 駅前だけ、自転車の区画を空けてバス停側に立たせる。不満地点そのものは動かさない。 */
+const PLAZA_SPEAKER_OFFSET = [-2.15, -0.7];
+
+const speakerStandXZ = (bug, placedBlocks) => {
+  const fallback = [bug.pos[0], bug.pos[2]];
+  if (bug.placeArchetype !== 'plaza') return fallback;
+  const layout = placedBlocks.find((block) => (
+    block?.shape === 'plaza_layout'
+    && Array.isArray(block.pos)
+    && Math.hypot(block.pos[0] - bug.pos[0], block.pos[2] - bug.pos[2]) < 2
+  ));
+  if (!layout) {
+    return [fallback[0] + PLAZA_SPEAKER_OFFSET[0], fallback[1] + PLAZA_SPEAKER_OFFSET[1]];
+  }
+  const angle = ((layout.rotation || 0) * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const scaleX = layout.scale?.[0] || 1;
+  const scaleZ = layout.scale?.[2] || 1;
+  const ox = PLAZA_SPEAKER_OFFSET[0] * scaleX;
+  const oz = PLAZA_SPEAKER_OFFSET[1] * scaleZ;
+  return [
+    layout.pos[0] + ox * cos - oz * sin,
+    layout.pos[2] + ox * sin + oz * cos,
+  ];
+};
 
 const readHitNormal = (hit) => {
   if (!hit?.face?.normal || typeof hit.object?.getWorldQuaternion !== 'function') return null;
@@ -242,6 +269,40 @@ export const MainGameScene = ({
     selectedHoverboardColor: state.selectedHoverboardColor,
   })));
 
+  const liftedBenchesRef = useRef(false);
+  const removedLaneIronRef = useRef(false);
+  useEffect(() => {
+    if (liftedBenchesRef.current) return;
+    const benches = placedBlocks.filter((block) => block?.shape === 'bench' && Array.isArray(block.pos));
+    if (benches.length === 0) return;
+    let changed = false;
+    const next = placedBlocks.map((block) => {
+      if (block?.shape !== 'bench' || !Array.isArray(block.pos)) return block;
+      const ground = findLayoutGroundAt({ x: block.pos[0], z: block.pos[2] }, placedBlocks);
+      if (!ground) return block;
+      const scaleY = Number.isFinite(block.scale?.[1]) ? block.scale[1] : 1;
+      const targetY = Number((ground.y + 0.425 * scaleY).toFixed(3));
+      if (block.pos[1] >= targetY - 0.04) return block;
+      changed = true;
+      return { ...block, pos: [block.pos[0], targetY, block.pos[2]] };
+    });
+    liftedBenchesRef.current = true;
+    if (changed) setPlacedBlocks(next);
+  }, [placedBlocks, setPlacedBlocks]);
+
+  useEffect(() => {
+    if (removedLaneIronRef.current) return;
+    const next = placedBlocks.filter((block) => !(
+      block?.presetLocked
+      && block?.presetArchetype === 'lane'
+      && block?.shape === 'block'
+      && block?.material === 'iron'
+      && block?.presetNeedType === 'S'
+    ));
+    removedLaneIronRef.current = true;
+    if (next.length !== placedBlocks.length) setPlacedBlocks(next);
+  }, [placedBlocks, setPlacedBlocks]);
+
   const neighborById = useMemo(() => {
     const map = new Map();
     placedBlocks.forEach((block) => {
@@ -425,6 +486,7 @@ export const MainGameScene = ({
                 material={block.material || 'stone'}
                 glassColor={block.glassColor || null}
                 poleAxis={block.poleAxis || 'vertical'}
+                text={block.text || ''}
                 rotation={block.rotation || 0} 
                 scale={block.scale || [1, 1, 1]}
                 isGhost={false} 
@@ -582,13 +644,14 @@ export const MainGameScene = ({
           {bugs.map((bug) => {
             if (bug.solved || !Array.isArray(bug?.pos) || bug.pos.length !== 3) return null;
             const persona = getPersona(workshopPersonaKey(bug));
+            const [standX, standZ] = speakerStandXZ(bug, placedBlocks);
             const layoutGround = findLayoutGroundAt(
-              { x: bug.pos[0], z: bug.pos[2] },
+              { x: standX, z: standZ },
               placedBlocks,
             );
             const standPos = layoutGround
-              ? [bug.pos[0], layoutGround.y + 0.5, bug.pos[2]]
-              : bug.pos;
+              ? [standX, layoutGround.y + 0.5, standZ]
+              : [standX, bug.pos[1], standZ];
             const openBug = (e) => {
               if (!showBugExperienceHints) return;
               e.stopPropagation();
