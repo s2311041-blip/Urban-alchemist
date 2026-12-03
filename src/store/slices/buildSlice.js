@@ -42,6 +42,7 @@ export const createBuildSlice = (set, get) => ({
           : (isTerrainShape(shape) && TERRAIN_META[normalizeTerrainShape(shape)]?.defaultScale)
             ? [...TERRAIN_META[normalizeTerrainShape(shape)].defaultScale]
             : [1, 1, 1], // ブロック変更時はサイズをデフォルトにリセット
+      ...(shape === 'sign_post' ? { blockRotation: 0 } : {}),
       ...(isAgriShape(shape) && AGRI_META[shape]?.defaultMaterial
         ? { selectedMaterial: AGRI_META[shape].defaultMaterial }
         : {}),
@@ -421,10 +422,13 @@ export const createBuildSlice = (set, get) => ({
       });
       if (!exists) {
         get().saveToUndoStack();
+        const placedRotation = selectedShape === 'sign_post'
+          ? (((get().signViewRotation || 0) + (blockRotation || 0)) % 360 + 360) % 360
+          : blockRotation;
         const newBlock = buildStandardBlockPayload({
           selectedShape,
           selectedMaterial,
-          blockRotation,
+          blockRotation: placedRotation,
           selectedScale,
           finalPos,
           worldTime,

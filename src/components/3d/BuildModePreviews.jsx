@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { useGameStore } from '../../store/useGameStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -9,6 +10,7 @@ import { isConnectableAgriShape } from '../../constants/agriData';
 import { isConnectableTerrainShape } from '../../constants/terrainData';
 import { getCardinalNeighbors } from '../../utils/gridNeighbors';
 import { PLACE_ARCHETYPE_LABELS } from '../../utils/placePresets';
+import { combineSignRotation, signRotationTowardCamera } from '../../utils/signFacing';
 
 /** ゴーストは見た目だけ。クリックは地面や既存ブロックに通す。 */
 function NonInteractive({ children }) {
@@ -38,6 +40,7 @@ export const BuildModePreviews = ({ islandChunks }) => {
     selectedHoverboardColor,
     selectedGlassColor,
     poleAxis,
+    signViewRotation,
     isAdjustingSize,
     previewFixedPos,
     previewPositionOffset,
@@ -68,6 +71,7 @@ export const BuildModePreviews = ({ islandChunks }) => {
     selectedHoverboardColor: state.selectedHoverboardColor,
     selectedGlassColor: state.selectedGlassColor,
     poleAxis: state.poleAxis,
+    signViewRotation: state.signViewRotation,
     isAdjustingSize: state.isAdjustingSize,
     previewFixedPos: state.previewFixedPos,
     previewPositionOffset: state.previewPositionOffset,
@@ -85,6 +89,18 @@ export const BuildModePreviews = ({ islandChunks }) => {
     setIsTransforming: state.setIsTransforming,
     setPreviewPositionOffset: state.setPreviewPositionOffset,
   })));
+  const camera = useThree((state) => state.camera);
+  const previewRotation = selectedShape === 'sign_post'
+    ? combineSignRotation(signViewRotation, blockRotation)
+    : blockRotation;
+
+  useFrame(() => {
+    if (selectedShape !== 'sign_post' || !hoverPosition) return;
+    const next = signRotationTowardCamera(camera.position, hoverPosition);
+    if (useGameStore.getState().signViewRotation !== next) {
+      useGameStore.setState({ signViewRotation: next });
+    }
+  });
 
   if (!buildMode && !placingQuest && !placingPresetArchetype) return null;
 
@@ -312,7 +328,7 @@ export const BuildModePreviews = ({ islandChunks }) => {
                       material={selectedMaterial}
                       glassColor={selectedMaterial === 'glass' ? selectedGlassColor : null}
                       poleAxis={selectedShape === 'pole' ? poleAxis : 'vertical'}
-                      rotation={blockRotation} 
+                      rotation={previewRotation} 
                       scale={selectedScale} 
                       isGhost={true}
                       nature={{ species: selectedNatureSpecies, color: selectedNatureColors?.[selectedShape] }}

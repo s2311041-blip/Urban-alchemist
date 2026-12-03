@@ -39,11 +39,15 @@ export const BuildModeGuide = () => (
       <span>カメラの平行移動</span>
     </div>
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px' }}>
-      <span style={{ color: '#00e5ff', fontWeight: 'bold' }}>ドラッグ (左/右)</span>
-      <span>カメラの回転</span>
+      <span style={{ color: '#00e5ff', fontWeight: 'bold' }}>1本指でドラッグ</span>
+      <span>視点を回す</span>
     </div>
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px' }}>
-      <span style={{ color: '#00e5ff', fontWeight: 'bold' }}>スクロール</span>
+      <span style={{ color: '#00e5ff', fontWeight: 'bold' }}>2本指で押してドラッグ</span>
+      <span>カメラを移動</span>
+    </div>
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px' }}>
+      <span style={{ color: '#00e5ff', fontWeight: 'bold' }}>2本指で上下</span>
       <span>ズーム</span>
     </div>
 

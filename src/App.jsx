@@ -144,7 +144,7 @@ export default function App() {
         {!tutorialSeen && (
           <NarrativeDialog scenario={TUTORIAL_SCENARIO} onClose={() => setTutorialSeen(true)} />
         )}
-        
+
         {narrativeFeedback && (
           <NarrativeDialog scenario={narrativeFeedback} onClose={() => setNarrativeFeedback(null)} />
         )}

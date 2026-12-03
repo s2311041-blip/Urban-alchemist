@@ -35,6 +35,7 @@ const saveToLocalStorage = () => {
       remainingBudget: state.remainingBudget,
       questDecisions: state.questDecisions,
       tutorialSeen: state.tutorialSeen,
+      controlsTutorialSeen: state.controlsTutorialSeen,
     }));
   }, 1000); // Save at most once per second
 };

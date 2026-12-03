@@ -141,6 +141,7 @@ export const createSetterSlice = (set, get) => ({
   setFarmingToast: (farmingToast) => set({ farmingToast }),
   setNarrativeFeedback: (narrativeFeedback) => set({ narrativeFeedback }),
   setTutorialSeen: (seen) => set({ tutorialSeen: seen }),
+  setControlsTutorialSeen: (seen) => set({ controlsTutorialSeen: seen }),
   awardPostCoins: ({ captureMode = 'onsite', postKind = 'bad' } = {}) => {
     const state = get();
     const reward = computePostReward({
@@ -323,6 +324,7 @@ export const createSetterSlice = (set, get) => ({
       remainingBudget: 100,
       questDecisions: {},
       tutorialSeen: false,
+      controlsTutorialSeen: false,
       uiMode: 'explore',
       studioHistory: [],
       studioHistoryIndex: -1,
@@ -352,6 +354,7 @@ export const createSetterSlice = (set, get) => ({
       remainingBudget: 100,
       questDecisions: {},
       tutorialSeen: false,
+      controlsTutorialSeen: false,
       }));
       localStorage.setItem(FAV_KEY, JSON.stringify(defaultFavorites));
     } catch (_) {

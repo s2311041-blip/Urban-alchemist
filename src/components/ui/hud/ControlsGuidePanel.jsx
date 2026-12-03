@@ -5,9 +5,9 @@ import { useInputProfile } from '../../../utils/useInputProfile';
 import { useGameStore } from '../../../store/useGameStore';
 
 const Row = ({ keys, action }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px' }}>
-    <span style={{ color: '#ccc', flexShrink: 0 }}>{keys}</span>
-    <span style={{ textAlign: 'right' }}>{action}</span>
+  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+    <span style={{ color: '#ccc', lineHeight: 1.35 }}>{keys}</span>
+    <span style={{ textAlign: 'right', lineHeight: 1.35 }}>{action}</span>
   </div>
 );
 
@@ -51,7 +51,6 @@ export const ControlsGuidePanel = ({ viewMode }) => {
             <Row keys="スワイプ" action="視点の回転" />
             <Row keys="ピンチ" action="ズーム" />
             <Row keys="下部メニュー" action="建築・街の記録（AR）" />
-            <Row keys="乗り物台の上" action="Eでホバーボード" />
             <div style={{
               marginTop: '4px',
               padding: '8px 0 0',
@@ -73,25 +72,18 @@ export const ControlsGuidePanel = ({ viewMode }) => {
       ) : (
         viewMode === 'tps' ? (
           <>
-            <Row keys="矢印" action="キャラ/乗り物の移動" />
+            <Row keys="矢印" action="前後左右に移動" />
             <Row keys="Space" action="ジャンプ" />
-            <Row keys="E（停船所）" action="船の出し入れ" />
-            <Row keys="E（乗り物台）" action="ホバーボード乗降" />
-            <Row keys="左・右ドラッグ" action="視点の回転" />
+            <Row keys="1本指でドラッグ" action="視点を回す" />
+            <Row keys="2本指で上下" action="ズーム" />
           </>
         ) : (
           <>
-            <Row keys="左ドラッグ" action="カメラの移動(Pan)" />
-            <Row keys="右ドラッグ" action="カメラの回転" />
+            <Row keys="1本指でドラッグ" action="視点を回す" />
+            <Row keys="2本指で押してドラッグ" action="カメラを移動" />
+            <Row keys="2本指で上下" action="ズーム" />
           </>
         )
-      )}
-
-      {!isTouch && viewMode === 'tps' && (
-        <Row keys="スクロール" action="ズーム（細かく調整）" />
-      )}
-      {!isTouch && viewMode !== 'tps' && (
-        <Row keys="スクロール" action="ズーム" />
       )}
     </div>
   );

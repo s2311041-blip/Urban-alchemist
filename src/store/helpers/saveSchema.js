@@ -266,6 +266,7 @@ export const loadSavedData = () => {
       data.remainingBudget = Number.isFinite(data.remainingBudget) ? data.remainingBudget : 100;
       data.questDecisions = data.questDecisions && typeof data.questDecisions === 'object' ? data.questDecisions : {};
       data.tutorialSeen = !!data.tutorialSeen;
+      data.controlsTutorialSeen = !!data.controlsTutorialSeen;
 
       return data;
     } catch(e) {

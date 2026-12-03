@@ -156,6 +156,7 @@ export const createInitialState = (savedData) => {
   questDecisions: savedData?.questDecisions ?? {},
 
   tutorialSeen: savedData?.tutorialSeen ?? false,
+  controlsTutorialSeen: savedData?.controlsTutorialSeen ?? false,
 
   };
 };

@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useKeyboardControls } from '@react-three/drei';
+import { Html, useKeyboardControls } from '@react-three/drei';
+import { ControlsTutorialCard } from '../ui/tutorial/ControlsTutorialCard';
 import { RigidBody, CapsuleCollider } from '@react-three/rapier';
 import * as THREE from 'three';
 import { useGameStore } from '../../store/useGameStore';
@@ -29,6 +30,9 @@ const SHORE_Y_DEADZONE = 0.08;
 export const Avatar = ({ controlsRef, buildMode, viewMode, avatarPos, activeBug, expandingLevel, isHoverboarding, setIsHoverboarding, placedBlocks = [] }) => {
   const [, get] = useKeyboardControls()
   const islandChunks = useGameStore((state) => state.islandChunks);
+  const tutorialSeen = useGameStore((state) => state.tutorialSeen);
+  const controlsTutorialSeen = useGameStore((state) => state.controlsTutorialSeen);
+  const showControlsTutorial = tutorialSeen && !controlsTutorialSeen;
   const avatarResetNonce = useGameStore((state) => state.avatarResetNonce);
   const setInteractionHint = useGameStore((state) => state.setInteractionHint);
   const setCurrentHoverboardStationId = useGameStore((state) => state.setCurrentHoverboardStationId);
@@ -725,6 +729,20 @@ export const Avatar = ({ controlsRef, buildMode, viewMode, avatarPos, activeBug,
           </>
         )}
       </group>
+      {showControlsTutorial && (
+        <Html
+          position={[0, 1.72, 0]}
+          zIndexRange={[1400, 1400]}
+          style={{ pointerEvents: 'none' }}
+          calculatePosition={buildMode
+            ? (_el, _camera, size) => [size.width / 2, size.height * 0.34]
+            : undefined}
+        >
+          <div style={{ transform: 'translate(-50%, -100%)', pointerEvents: 'auto' }}>
+            <ControlsTutorialCard />
+          </div>
+        </Html>
+      )}
     </RigidBody>
   );
 };

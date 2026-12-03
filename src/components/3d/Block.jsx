@@ -84,35 +84,78 @@ import {
 import { MergedLayout } from './MergedLayout';
 
 
+const SIGN_TEXTURE_W = 512;
+const SIGN_FONT = '"Hiragino Sans", "Yu Gothic", sans-serif';
+
+const wrapSignLine = (ctx, text, maxWidth) => {
+  const lines = [];
+  let line = '';
+  for (const ch of text) {
+    const next = line + ch;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line);
+      line = ch;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.length > 0 ? lines : [''];
+};
+
+const layoutSignLines = (label) => {
+  const paragraphs = String(label).replace(/\r/g, '').split('\n').map((line) => line.trim()).filter(Boolean);
+  const measure = document.createElement('canvas').getContext('2d');
+  const maxWidth = SIGN_TEXTURE_W - 36;
+  for (let fontSize = 72; fontSize >= 16; fontSize -= 2) {
+    measure.font = `bold ${fontSize}px ${SIGN_FONT}`;
+    const lines = paragraphs.flatMap((paragraph) => wrapSignLine(measure, paragraph, maxWidth));
+    const lineHeight = Math.ceil(fontSize * 1.28);
+    const height = lines.length * lineHeight + 28;
+    if (height <= 256 || fontSize === 16) {
+      return { fontSize, lines, lineHeight, height: Math.max(160, height) };
+    }
+  }
+  return { fontSize: 16, lines: paragraphs, lineHeight: 22, height: 256 };
+};
+
 const makeSignTexture = (label) => {
+  const layout = layoutSignLines(label);
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 256;
+  canvas.width = SIGN_TEXTURE_W;
+  canvas.height = layout.height;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#263238';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const lines = String(label).split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 3);
-  const fontSize = lines.some((line) => line.length > 8) ? 64 : 84;
-  ctx.font = `bold ${fontSize}px "Hiragino Sans", "Yu Gothic", sans-serif`;
-  const startY = canvas.height / 2 - ((lines.length - 1) * (fontSize + 8)) / 2;
-  lines.forEach((line, index) => {
-    ctx.fillText(line, canvas.width / 2, startY + index * (fontSize + 8), 480);
+  ctx.font = `bold ${layout.fontSize}px ${SIGN_FONT}`;
+  const blockHeight = layout.lines.length * layout.lineHeight;
+  const startY = (canvas.height - blockHeight) / 2 + layout.lineHeight / 2;
+  layout.lines.forEach((line, index) => {
+    ctx.fillText(line, canvas.width / 2, startY + index * layout.lineHeight);
   });
   const texture = new THREE.CanvasTexture(canvas);
   texture.needsUpdate = true;
   texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  return { texture, heightOverWidth: canvas.height / canvas.width };
 };
 
-const SignFaceText = ({ text, position, size }) => {
-  const texture = useMemo(() => makeSignTexture(text), [text]);
+const SignFaceText = ({ text, position, width }) => {
+  const { texture, heightOverWidth } = useMemo(() => makeSignTexture(text), [text]);
   useEffect(() => () => texture.dispose(), [texture]);
   return (
-    <mesh position={position}>
-      <planeGeometry args={size} />
-      <meshBasicMaterial map={texture} transparent toneMapped={false} />
+    <mesh position={position} renderOrder={3}>
+      <planeGeometry args={[width, width * heightOverWidth]} />
+      <meshBasicMaterial
+        map={texture}
+        transparent
+        toneMapped={false}
+        depthWrite={false}
+        polygonOffset
+        polygonOffsetFactor={-2}
+        polygonOffsetUnits={-2}
+      />
     </mesh>
   );
 };
@@ -715,6 +758,12 @@ export const Block = React.memo(({
     const sx = 1.5;
     const sy = 1.5;
     const sz = 1.5;
+    const poleFront = (0.08 * sz) / 2;
+    const boardHalfZ = (0.06 * sz) / 2;
+    const boardZ = poleFront + boardHalfZ + 0.02;
+    const boardY = 0.8 * sy;
+    const boardH = 0.5 * sy;
+    const textWidth = 0.7 * sx;
     return (
       <group position={meshPosition} rotation={meshRotation} onPointerMove={onPointerMove} onPointerOut={onPointerOut} onPointerDown={onPointerDown} onClick={handleClick} onDoubleClick={onDoubleClick}>
         {/* 柱 */}
@@ -722,21 +771,21 @@ export const Block = React.memo(({
           <boxGeometry args={[0.12 * sx, 0.9 * sy, 0.08 * sz]} />
           <meshStandardMaterial color="#795548" roughness={0.85} transparent={isGhost} opacity={isGhost ? 0.6 : 1} />
         </mesh>
-        {/* 看板の板 */}
-        <mesh position={[0, 0.8 * sy, 0]} castShadow={!isGhost} receiveShadow={!isGhost}>
-          <boxGeometry args={[0.8 * sx, 0.5 * sy, 0.06 * sz]} />
+        {/* 看板の板。柱より手前に出して、文字が柱に隠れないようにする */}
+        <mesh position={[0, boardY, boardZ]} castShadow={!isGhost} receiveShadow={!isGhost}>
+          <boxGeometry args={[0.8 * sx, boardH, 0.06 * sz]} />
           <meshStandardMaterial color="#eceff1" roughness={0.72} metalness={0.08} transparent={isGhost} opacity={isGhost ? 0.7 : 1} />
         </mesh>
-        {/* 飾り */}
-        <mesh position={[0, 0.8 * sy, 0.034 * sz]}>
-          <boxGeometry args={[0.6 * sx, 0.04 * sy, 0.01]} />
+        {/* 飾りは文字の上端に寄せ、文字面より奥に置く */}
+        <mesh position={[0, boardY + boardH / 2 - 0.045, boardZ + boardHalfZ + 0.004]}>
+          <boxGeometry args={[0.6 * sx, 0.035 * sy, 0.008]} />
           <meshStandardMaterial color="#546e7a" emissive="#90a4ae" emissiveIntensity={isGhost ? 0.1 : 0.25} />
         </mesh>
         {text && (
           <SignFaceText
             text={text}
-            position={[0, 0.8 * sy, 0.035 * sz + 0.004]}
-            size={[0.72 * sx, 0.4 * sy]}
+            position={[0, boardY - 0.02, boardZ + boardHalfZ + 0.02]}
+            width={textWidth}
           />
         )}
       </group>
