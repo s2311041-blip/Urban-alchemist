@@ -266,6 +266,7 @@ export const createBuildSlice = (set, get) => ({
 
     if (selectedEditBlockId) return;
     if (selectedShape === 'diagonal' && isDesigningDiagonal) return;
+    if (selectedShape === 'sign_post' && !get().signTapHintSeen) return;
 
     const { buildMode, buildSession } = get();
     if (buildMode && buildMode !== 'free' && buildSession && selectedShape !== 'eraser') {

@@ -142,6 +142,7 @@ export const createSetterSlice = (set, get) => ({
   setNarrativeFeedback: (narrativeFeedback) => set({ narrativeFeedback }),
   setTutorialSeen: (seen) => set({ tutorialSeen: seen }),
   setControlsTutorialSeen: (seen) => set({ controlsTutorialSeen: seen }),
+  setSignTapHintSeen: (seen) => set({ signTapHintSeen: seen }),
   awardPostCoins: ({ captureMode = 'onsite', postKind = 'bad' } = {}) => {
     const state = get();
     const reward = computePostReward({
@@ -325,6 +326,7 @@ export const createSetterSlice = (set, get) => ({
       questDecisions: {},
       tutorialSeen: false,
       controlsTutorialSeen: false,
+      signTapHintSeen: false,
       uiMode: 'explore',
       studioHistory: [],
       studioHistoryIndex: -1,
@@ -355,6 +357,7 @@ export const createSetterSlice = (set, get) => ({
       questDecisions: {},
       tutorialSeen: false,
       controlsTutorialSeen: false,
+      signTapHintSeen: false,
       }));
       localStorage.setItem(FAV_KEY, JSON.stringify(defaultFavorites));
     } catch (_) {

@@ -32,6 +32,7 @@ import { ART_DIRECTION } from './constants/buildFeatureFlags'
 import './index.css'
 
 import { IslandSatisfactionHudPanel } from './components/ui/hud/IslandSatisfactionHudPanel'
+import { SignPlaceHint } from './components/ui/hud/SignPlaceHint'
 
 import { NarrativeDialog } from './components/ui/tutorial/TutorialDialog'
 import { TUTORIAL_SCENARIO } from './constants/narrativeData'
@@ -150,6 +151,7 @@ export default function App() {
         )}
 
         <IslandSatisfactionHudPanel />
+        <SignPlaceHint />
 
         {!store.activeBug && !store.isQuestBoardOpen && !store.placingQuest && !store.placingPresetArchetype && store.expandingLevel === 0 && (
           <>

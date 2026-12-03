@@ -157,6 +157,7 @@ export const createInitialState = (savedData) => {
 
   tutorialSeen: savedData?.tutorialSeen ?? false,
   controlsTutorialSeen: savedData?.controlsTutorialSeen ?? false,
+  signTapHintSeen: savedData?.signTapHintSeen ?? false,
 
   };
 };

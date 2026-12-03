@@ -267,6 +267,7 @@ export const loadSavedData = () => {
       data.questDecisions = data.questDecisions && typeof data.questDecisions === 'object' ? data.questDecisions : {};
       data.tutorialSeen = !!data.tutorialSeen;
       data.controlsTutorialSeen = !!data.controlsTutorialSeen;
+      data.signTapHintSeen = !!data.signTapHintSeen;
 
       return data;
     } catch(e) {
