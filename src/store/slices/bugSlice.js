@@ -181,7 +181,8 @@ export const createBugSlice = (set, get) => ({
       const resolution = evaluateActiveBuildResolution(buildMode, bugs, placedBlocks, {
         islandChunks,
         ferryRoutes,
-        jokerBudgetCost: jokerPayload?.budgetCost,
+        jokerBudgetCost: jokerPayload?.budgetCost ?? buildSession?.jokerBudgetCost,
+        chosenPlan: decisionForBuild?.chosenPlan ?? buildSession?.plan,
       });
       if (!resolution?.ok) {
         const message = resolution?.message ?? 'まだ条件を満たしていません。';
@@ -662,6 +663,11 @@ export const createBugSlice = (set, get) => ({
     }
 
     const questIdForDecision = targetBug.sourceQuestId || bugId;
+    const existing = get().questDecisions?.[questIdForDecision];
+    if (existing?.chosenPlan === JOKER_PLAN_ID && existing?.satisfactionDeltaApplied) {
+      get().startDIY?.(bugId, JOKER_PLAN_ID);
+      return true;
+    }
     const committed = get().commitJokerPlan?.(questIdForDecision, jokerInput);
     if (!committed) return false;
 

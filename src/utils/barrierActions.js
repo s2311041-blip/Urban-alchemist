@@ -191,5 +191,9 @@ export const evaluateActiveBuildResolution = (
   if (!bug) {
     return { ok: false, message: '不満データが見つかりません。建築対象が消えています。' };
   }
-  return evaluateBugResolution(bug, placedBlocks, context);
+  const chosenPlan = bug.chosenPlan || context.chosenPlan || null;
+  const bugForEval = chosenPlan && chosenPlan !== bug.chosenPlan
+    ? { ...bug, chosenPlan }
+    : bug;
+  return evaluateBugResolution(bugForEval, placedBlocks, context);
 };

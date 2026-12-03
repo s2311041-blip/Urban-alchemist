@@ -6,6 +6,7 @@ import {
 import { getAllowedPlansForQuest } from '../../constants/tradeoffMatrix';
 import { getWorkshopBuildPlanIds } from '../../constants/workshopChallenges';
 import { normalizeQuestStatus } from './questState';
+import { JOKER_PLAN_ID } from '../../utils/jokerPlan';
 
 export const normalizePhotoPins = (pins) => {
   if (!Array.isArray(pins)) return [];
@@ -33,7 +34,7 @@ export const normalizeBug = (bug) => {
     ].filter((plan, idx, arr) => typeof plan === 'string' && arr.indexOf(plan) === idx);
   const chosenPlan = normalizePlanId(bug.chosenPlan);
   const normalizedChosenPlan = chosenPlan && (
-    mergedPlans.includes(chosenPlan) || chosenPlan === 'ignore'
+    mergedPlans.includes(chosenPlan) || chosenPlan === 'ignore' || chosenPlan === JOKER_PLAN_ID
   )
     ? chosenPlan
     : null;

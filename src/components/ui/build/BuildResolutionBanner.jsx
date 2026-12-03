@@ -5,6 +5,7 @@ import { getWorkshopPlan } from '../../../constants/workshopChallenges';
 import { evaluateActiveBuildResolution, getResolutionProgress } from '../../../utils/barrierActions';
 import { findBugById } from '../../../utils/bugIds';
 import { getPlanBudgetCost } from '../../../utils/planSatisfaction';
+import { JOKER_PLAN_ID, getJokerRequiredBlocks } from '../../../utils/jokerPlan';
 import { useGameStore } from '../../../store/useGameStore';
 
 /** 不満解決建築: 画面上部の条件・予算バナー */
@@ -22,18 +23,26 @@ export const BuildResolutionBanner = () => {
     () => (buildMode && buildMode !== 'free' ? findBugById(bugs, buildMode) : null),
     [buildMode, bugs],
   );
-  const activeBuildPlan = activeBuildBug?.chosenPlan ?? null;
+  const activeBuildPlan = activeBuildBug?.chosenPlan || buildSession?.plan || null;
+  const bugForCheck = activeBuildBug && activeBuildPlan
+    ? { ...activeBuildBug, chosenPlan: activeBuildPlan }
+    : activeBuildBug;
   const buildCheck = useMemo(
     () => (buildMode && buildMode !== 'free'
-      ? evaluateActiveBuildResolution(buildMode, bugs, placedBlocks, { islandChunks, ferryRoutes })
+      ? evaluateActiveBuildResolution(buildMode, bugs, placedBlocks, {
+        islandChunks,
+        ferryRoutes,
+        jokerBudgetCost: buildSession?.jokerBudgetCost,
+        chosenPlan: buildSession?.plan,
+      })
       : null),
-    [buildMode, bugs, ferryRoutes, islandChunks, placedBlocks],
+    [buildMode, bugs, buildSession?.jokerBudgetCost, buildSession?.plan, ferryRoutes, islandChunks, placedBlocks],
   );
   const progress = useMemo(
-    () => (activeBuildBug
-      ? getResolutionProgress(activeBuildBug, placedBlocks, { jokerBudgetCost: buildSession?.jokerBudgetCost })
+    () => (bugForCheck
+      ? getResolutionProgress(bugForCheck, placedBlocks, { jokerBudgetCost: buildSession?.jokerBudgetCost })
       : []),
-    [activeBuildBug, buildSession?.jokerBudgetCost, placedBlocks],
+    [bugForCheck, buildSession?.jokerBudgetCost, placedBlocks],
   );
 
   if (!buildMode || buildMode === 'free' || !activeBuildBug) return null;
@@ -53,10 +62,15 @@ export const BuildResolutionBanner = () => {
   const deficit = progress.reduce((sum, item) => sum + Math.max(0, item.required - item.current), 0);
   const remaining = buildCheck?.ok ? 0 : Math.max(deficit, progress.length > 0 ? 1 : 0);
   const missionColor = buildCheck?.ok ? '#c8f7c5' : '#ffd180';
+  const jokerRequired = activeBuildPlan === JOKER_PLAN_ID
+    ? getJokerRequiredBlocks(buildSession?.jokerBudgetCost)
+    : null;
   const hint = workshopPlan?.clearText
-    ?? (activeBuildPlan
-      ? getPlanHint(activeBuildPlan, activeBuildBug?.scale)
-      : '先に不満画面で解決型を選択してください。');
+    ?? (jokerRequired != null
+      ? `この場所の近くに、好きなブロックを${jokerRequired}個以上置いてください。`
+      : activeBuildPlan
+        ? getPlanHint(activeBuildPlan, activeBuildBug?.scale)
+        : '先に不満画面で解決型を選択してください。');
 
   return (
     <div style={{
