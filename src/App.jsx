@@ -15,7 +15,6 @@ import { IslandSpawnToast } from './components/ui/hud/IslandSpawnToast'
 import { TopLeftPanel } from './components/ui/TopLeftPanel'
 import { MainBottomNav } from './components/ui/MainBottomNav'
 import { QuestBoardOverlay } from './components/ui/quest/QuestBoardOverlay'
-import { QuestTutorialOverlay } from './components/ui/quest/QuestTutorialOverlay'
 import { BugReportOverlay } from './components/ui/bug/BugReportOverlay'
 import { PlacingQuestOverlay } from './components/ui/quest/PlacingQuestOverlay'
 import { PlacingPresetOverlay } from './components/ui/build/PlacingPresetOverlay'
@@ -177,8 +176,6 @@ export default function App() {
           startPlacingQuest={store.startPlacingQuest}
           focusQuestOnIsland={store.focusQuestOnIsland}
         />
-
-        <QuestTutorialOverlay quests={store.quests} />
 
         {/* 不満詳細オーバーレイ */}
         <BugReportOverlay
