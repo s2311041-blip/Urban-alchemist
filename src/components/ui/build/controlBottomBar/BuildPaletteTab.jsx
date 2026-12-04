@@ -98,8 +98,8 @@ export const BuildPaletteTab = (props) => {
               </div>
               {selectedShape === 'pole' && (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  {axisButton('vertical', '垂直')}
-                  {axisButton('horizontal', '水平')}
+                  {axisButton('vertical', '縦')}
+                  {axisButton('horizontal', '横')}
                 </div>
               )}
 

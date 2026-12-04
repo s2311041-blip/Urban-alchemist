@@ -39,7 +39,7 @@ export const TopRightPanel = ({ viewMode, setViewMode }) => {
         <FarmingToast />
         <button
           onClick={() => {
-          if (window.confirm('これまでの進捗をリセットして最初の島に戻りますか？')) {
+          if (window.confirm('これまでの進捗をリセットして最初の街に戻りますか？')) {
               resetGameData();
             }
           }}
@@ -68,7 +68,7 @@ export const TopRightPanel = ({ viewMode, setViewMode }) => {
           }}
         >
           <RotateCcw size={14} />
-          島データをリセット
+          街データをリセット
         </button>
       </div>
 

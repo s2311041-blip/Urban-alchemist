@@ -107,27 +107,34 @@ export const PLAN_FEEDBACK_NARRATIVE = {
   }
 };
 
-/** 島の不満をすべて受け終えたあとの結び。専用エンディング画面は無く、対話で出す。 */
-export const WORKSHOP_ENDING_SCENARIO = [
-  {
-    speaker: '副市長',
-    role: 'システム',
-    color: '#90caf9',
-    text: '街に届いていた四つの声に、すべて手を打ちました。',
-  },
-  {
-    speaker: '副市長',
-    role: 'システム',
-    color: '#90caf9',
-    text: '一つの直しで楽になる人もいれば、別の誰かに我慢が残ることもあります。限られた予算の中で、誰の願いに応えたのか。それが、この街の決断です。',
-  },
-  {
-    speaker: '副市長',
-    role: 'システム',
-    color: '#90caf9',
-    text: '市長、本日の仕事はここまでです。街の声を、自分の手で受け止めてくださり、ありがとうございました。',
-  },
-];
+const WALK_REVIEW_TEXT = '自分の街の結果を、歩きながら振り返りますか？';
+
+function workshopResultLines(resultTitle, color, text) {
+  return [
+    {
+      speaker: '副市長',
+      role: 'システム',
+      color,
+      resultTitle,
+      text,
+    },
+    {
+      speaker: '副市長',
+      role: 'システム',
+      color,
+      resultTitle,
+      walkReview: true,
+      text: WALK_REVIEW_TEXT,
+    },
+  ];
+}
+
+/** 四つの声を受け終えたあとの結び。結果を示してから、街を歩いて振り返れる。 */
+export const WORKSHOP_ENDING_SCENARIO = workshopResultLines(
+  'クリア',
+  '#a5d6a7',
+  '四つの声に、すべて手を打ちました。一つの直しで楽になる人もいれば、別の誰かに我慢が残ることもあります。それが、この街の決断です。',
+);
 
 export function listIslandClearFailures(satisfaction) {
   const sat = normalizeIslandSatisfaction(satisfaction);
@@ -145,22 +152,14 @@ export function buildWorkshopGameOverScenario(satisfaction, remainingBudget = nu
     ...(budgetFailed ? [`残予算が${remainingBudget}`] : []),
   ];
   const reason = budgetFailed
-    ? 'どれか一つでも20を切る、または残予算が0を下回ると、この街は成り立ちません。ゲームオーバーです。'
-    : 'どれか一つでも20を切ると、この街は成り立ちません。ゲームオーバーです。';
-  return [
-    {
-      speaker: '副市長',
-      role: 'システム',
-      color: '#ef9a9a',
-      text: `四つの声には、すべて手を打ちました。しかし、${details.join('、')}です。`,
-    },
-    {
-      speaker: '副市長',
-      role: 'システム',
-      color: '#ef9a9a',
-      text: reason,
-    },
-  ];
+    ? 'どれか一つでも20を切る、または残予算が0を下回ると、この街は成り立ちません。'
+    : 'どれか一つでも20を切ると、この街は成り立ちません。';
+  const detailText = details.length > 0 ? `しかし、${details.join('、')}です。` : '';
+  return workshopResultLines(
+    'ゲームオーバー',
+    '#ef9a9a',
+    `四つの声には、すべて手を打ちました。${detailText}${reason}`,
+  );
 }
 
 export function appendWorkshopEnding(feedback, bugs = [], satisfaction = null, remainingBudget = null) {

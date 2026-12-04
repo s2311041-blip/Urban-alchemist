@@ -41,6 +41,7 @@ import {
   createImprovementSession,
   exportResearchLogCsv,
   extendResolveEvent,
+  isSessionPlacedBlock,
   validateFinishSession,
 } from '../../utils/improvementSession';
 import { appendWorkshopEnding } from '../../constants/narrativeData';
@@ -115,6 +116,31 @@ export const createBugSlice = (set, get) => ({
         });
       }
     }
+  },
+
+  syncSessionBlockCount: (blocks) => {
+    const { buildMode, buildSession, bugs, questDecisions, placedBlocks } = get();
+    if (!buildMode || buildMode === 'free' || !buildSession) return;
+    const bug = findBugById(bugs, buildMode);
+    if (!bug) return;
+    const source = blocks ?? placedBlocks;
+    const next = source.filter((block) => isSessionPlacedBlock(block, buildSession)).length;
+    const decision = bug.sourceQuestId ? questDecisions[bug.sourceQuestId] : null;
+    set({
+      ...(decision ? {
+        questDecisions: {
+          ...questDecisions,
+          [bug.sourceQuestId]: {
+            ...decision,
+            blocksPlaced: next,
+          },
+        },
+      } : {}),
+      buildSession: {
+        ...buildSession,
+        blockCount: next,
+      },
+    });
   },
 
   exportResearchLog: () => {
@@ -573,6 +599,17 @@ export const createBugSlice = (set, get) => ({
         isQuestBoardOpen: false,
       });
       document.body.style.cursor = 'auto';
+      return;
+    }
+
+    const islandBugs = get().bugs;
+    if (islandBugs.length > 0 && islandBugs.every((bug) => bug.solved)) {
+      setTimedToast({
+        set,
+        get,
+        message: '振り返り中は、新しく建築できません。街を歩いて見てください。',
+        durationMs: 2600,
+      });
       return;
     }
 

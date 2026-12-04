@@ -73,8 +73,8 @@ export const BuildBottomBarFooter = (props) => {
             {selectedShape === 'pole' && (
               <span>
                 {store.poleAxis === 'horizontal'
-                  ? '水平は、置いたマスの中心から隣のマスの中心まで届きます。Fで向きを変えます'
-                  : '垂直はマスの中心に立ちます。寝かせるときは「水平」'}
+                  ? '横は、置いたマスの中心から隣のマスの中心まで届きます。Fで向きを変えます'
+                  : '縦はマスの中心に立ちます。寝かせるときは「横」'}
               </span>
             )}
             {(selectedShape === 'hill' || selectedShape === 'mountain') && (

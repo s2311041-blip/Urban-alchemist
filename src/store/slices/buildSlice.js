@@ -107,6 +107,7 @@ export const createBuildSlice = (set, get) => ({
       placedBlocks: previousState,
       ferryRoutes: syncFerryRoutesForBlocks(previousState, state.islandChunks),
     }));
+    get().syncSessionBlockCount?.(previousState);
   },
 
   handleRedo: () => {
@@ -123,6 +124,7 @@ export const createBuildSlice = (set, get) => ({
       placedBlocks: nextState,
       ferryRoutes: syncFerryRoutesForBlocks(nextState, state.islandChunks),
     }));
+    get().syncSessionBlockCount?.(nextState);
   },
 
   handleSelectAnchorPoint: (worldPt) => {
@@ -316,7 +318,7 @@ export const createBuildSlice = (set, get) => ({
         get().saveToUndoStack();
         const nextPlacedBlocks = placedBlocks.filter(b => b.id !== closestBlock.id);
         set((state) => patchStateWithFerryRoutes(state, nextPlacedBlocks));
-        get().trackSessionBlockRemoval?.(closestBlock);
+        get().syncSessionBlockCount?.(nextPlacedBlocks);
       }
     } else if (selectedShape === 'edit') {
       set({ selectedEditBlockId: null });

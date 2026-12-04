@@ -182,8 +182,8 @@ export const CameraRig = ({
           setQuestFocusTarget(null);
         }
       }
-    } else if (buildMode) {
-      // 建築モード: 矢印キーでカメラ平行移動（WASD は素材ショートカット用）
+    } else if (buildMode && isDesigningInStudio) {
+      // 設計スタジオ中だけこちらで平行移動する。島の建築中は MainGameScene 側。
       const { forward: panForward, backward: panBackward, left: panLeft, right: panRight } = getKeys()
       if (panForward || panBackward || panLeft || panRight) {
         const forwardVec = new THREE.Vector3()
@@ -201,8 +201,7 @@ export const CameraRig = ({
         if (panRight) moveVec.add(rightVec)
         moveVec.normalize()
 
-        // 建築モード移動スピード
-        const speed = 12 * delta
+        const speed = 8 * delta
         moveVec.multiplyScalar(speed)
 
         camera.position.add(moveVec)

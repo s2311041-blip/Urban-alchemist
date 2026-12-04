@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { X, Trash2, Hammer, Pencil } from 'lucide-react';
+import { X, Hammer, Pencil } from 'lucide-react';
 import { useGameStore } from '../../../store/useGameStore';
 import { PhotoPinSurface } from '../PhotoPinSurface';
 import {
@@ -64,7 +64,6 @@ export const BugReportOverlay = ({
   setActiveBug = () => {},
   setIsReturning = () => {},
   bugs = [],
-  removeBug = () => {},
   startDIY = () => {},
   setBugChosenPlan = () => {},
   openAREditQuest = () => {},
@@ -366,12 +365,6 @@ export const BugReportOverlay = ({
               </div>
             </>
           )}
-          <div style={BUG_REPORT_STYLE.removeRow}>
-            <button onClick={() => removeBug(activeBug)} style={BUG_REPORT_STYLE.removeButton}>
-              <Trash2 size={16} />
-              {BUG_REPORT_COPY.remove}
-            </button>
-          </div>
           </div>
       </div>
       </div>

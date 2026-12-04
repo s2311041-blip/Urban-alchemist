@@ -20,7 +20,7 @@ const findPoleNode = (object) => {
   return null;
 };
 
-/** 水平の丸柱は「置いたマスから向いている隣のマス」まで届く。カーソルがその区間に入る起点を選ぶ。 */
+/** 横の丸柱は「置いたマスから向いている隣のマス」まで届く。カーソルがその区間に入る起点を選ぶ。 */
 const snapPoleXZ = (x, z, rotation, poleAxis, gridSize) => {
   let snapX = nearestCellCenter(x, gridSize);
   let snapZ = nearestCellCenter(z, gridSize);

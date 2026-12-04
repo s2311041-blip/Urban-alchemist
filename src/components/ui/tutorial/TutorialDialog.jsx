@@ -144,6 +144,11 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
     }
   };
 
+  const rereadResult = () => {
+    const reviewFrom = scenario.findIndex((line) => line?.resultTitle && !line.walkReview);
+    setStep(reviewFrom >= 0 ? reviewFrom : Math.max(0, step - 1));
+  };
+
   if (!currentLine) return null;
 
   return (
@@ -214,6 +219,19 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
           {currentLine.attributeKey && (
             <AttributeHeroImage attributeKey={currentLine.attributeKey} color={accentColor} />
           )}
+          {currentLine.resultTitle && (
+            <div style={{
+              fontSize: '40px',
+              fontWeight: 900,
+              letterSpacing: '0.04em',
+              textAlign: 'center',
+              color: currentLine.resultTitle === 'ゲームオーバー' ? '#ff8a80' : '#b9f6ca',
+              lineHeight: 1.2,
+            }}
+            >
+              {currentLine.resultTitle}
+            </div>
+          )}
           <div style={{
             fontSize: isVisualStep ? '16px' : '17px',
             lineHeight: 1.6,
@@ -242,25 +260,62 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
             /
             {scenario.length}
           </div>
-          <button
-            type="button"
-            onClick={handleNext}
-            style={{
-              background: `${accentColor}22`,
-              color: accentColor,
-              border: `1px solid ${accentColor}66`,
-              padding: '10px 24px',
-              borderRadius: '12px',
-              fontSize: '15px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
-            {step < scenario.length - 1 ? '次へ ▶' : '完了'}
-          </button>
+          {currentLine.walkReview ? (
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                onClick={rereadResult}
+                style={{
+                  background: 'transparent',
+                  color: 'rgba(255,255,255,0.75)',
+                  border: '1px solid rgba(255,255,255,0.28)',
+                  padding: '10px 20px',
+                  borderRadius: '12px',
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                いいえ
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                style={{
+                  background: `${accentColor}22`,
+                  color: accentColor,
+                  border: `1px solid ${accentColor}66`,
+                  padding: '10px 24px',
+                  borderRadius: '12px',
+                  fontSize: '15px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                はい
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleNext}
+              style={{
+                background: `${accentColor}22`,
+                color: accentColor,
+                border: `1px solid ${accentColor}66`,
+                padding: '10px 24px',
+                borderRadius: '12px',
+                fontSize: '15px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              {step < scenario.length - 1 ? '次へ ▶' : '完了'}
+            </button>
+          )}
         </div>
       </div>
     </div>

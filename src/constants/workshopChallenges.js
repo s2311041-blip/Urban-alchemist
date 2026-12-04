@@ -37,9 +37,9 @@ export const WORKSHOP_CHALLENGES = [
         inclusive: 20,
         livability: 0,
         maxBlocks: 20,
-        clearText: 'この場所の近く（約6m）に「丸柱」2つ（横向き）と「歩道」2つ以上置く',
+        clearText: 'この場所の近く（約6m）に「丸柱（横）」2つと「歩道」2つ以上置く',
         build: [
-          { shape: 'pole', poleAxis: 'horizontal', count: 2, name: '丸柱（横向き）' },
+          { shape: 'pole', poleAxis: 'horizontal', count: 2, name: '丸柱（横）' },
           { shape: 'path', count: 2, name: '歩道' },
         ],
         positive: voice(safe, '点字ブロックの横からバイクや自転車がなくなって、車椅子でもベビーカーでも安心して駅を使えるようになりました！'),

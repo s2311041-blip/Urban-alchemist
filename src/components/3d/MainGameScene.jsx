@@ -110,7 +110,8 @@ const GameCameraPanController = ({ buildMode, viewMode, controlsRef, disableKeys
     const keys = get();
     const { forward, backward, left, right } = keys;
     if (forward || backward || left || right) {
-      const speed = 15 * delta;
+      // 建築中はブロックを置くための移動なので、神視点より短くする。
+      const speed = (buildMode ? 8 : 15) * delta;
       const dir = new THREE.Vector3();
       camera.getWorldDirection(dir);
       dir.y = 0;
@@ -597,7 +598,9 @@ export const MainGameScene = ({
                       return;
                     }
                     saveToUndoStack();
-                    setPlacedBlocks(placedBlocks.filter(b => b.id !== block.id));
+                    const nextBlocks = placedBlocks.filter(b => b.id !== block.id);
+                    setPlacedBlocks(nextBlocks);
+                    useGameStore.getState().syncSessionBlockCount?.(nextBlocks);
                   } else if (selectedShape === 'area_select') {
                     if (selectedEditBlockId) return;
                     const targetPos = useGameStore.getState().hoverPosition || block.pos;

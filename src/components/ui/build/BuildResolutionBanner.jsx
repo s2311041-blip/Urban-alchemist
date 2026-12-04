@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { getPlanHint } from '../../../constants/barrierData';
+import { getPlanContextLabel } from '../../../constants/planContextLabels';
 import { getPlanRepairScale } from '../../../constants/improvementConstraints';
 import { getWorkshopPlan } from '../../../constants/workshopChallenges';
 import { evaluateActiveBuildResolution, getResolutionProgress } from '../../../utils/barrierActions';
@@ -71,6 +72,9 @@ export const BuildResolutionBanner = () => {
       : activeBuildPlan
         ? getPlanHint(activeBuildPlan, activeBuildBug?.scale)
         : '先に不満画面で解決型を選択してください。');
+  const planLabel = activeBuildPlan === JOKER_PLAN_ID
+    ? '独自案'
+    : getPlanContextLabel(needType, activeBuildPlan, activeBuildBug?.sourceAnnotationId);
 
   return (
     <div style={{
@@ -105,6 +109,11 @@ export const BuildResolutionBanner = () => {
         <span>建築ミッション</span>
         <span>{buildCheck?.ok ? '条件達成' : `未完了（あと${remaining}個）`}</span>
       </div>
+      {planLabel && (
+        <div style={{ fontSize: 13, fontWeight: 800, color: '#fff8e1', lineHeight: 1.4, marginBottom: 4 }}>
+          選択：{planLabel}
+        </div>
+      )}
       <div style={{ fontSize: 12, color: missionColor, lineHeight: 1.45, fontWeight: 700 }}>
         {hint}
         {progress.length > 0 && (

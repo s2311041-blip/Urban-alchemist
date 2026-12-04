@@ -1,6 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
 import { useGameStore } from '../../store/useGameStore';
 import { useShallow } from 'zustand/react/shallow';
 import { Block } from './Block';
@@ -52,6 +51,8 @@ export const BuildModePreviews = ({ islandChunks }) => {
     isDesigningDiagonal,
     customDiagonalPoints,
     placedBlocks,
+    hoveredEditBlockId,
+    hoveredDeleteBlockId,
     setSelectedScale,
     setIsTransforming,
     setPreviewPositionOffset,
@@ -130,54 +131,6 @@ export const BuildModePreviews = ({ islandChunks }) => {
         <>
           {hoverPosition && (
             <>
-              {(() => {
-                const startY = 0;
-                const offsetAdd = (selectedShape === 'area_place' || selectedShape === 'area_erase') && areaFirstPoint ? areaHeightOffset : 0;
-                const endY = hoverPosition[1] + offsetAdd;
-                const height = Math.max(0.01, endY - startY);
-                const midY = (startY + endY) / 2;
-                return (
-                  <group>
-                    <mesh position={[hoverPosition[0], midY, hoverPosition[2]]} raycast={() => null}>
-                      <cylinderGeometry args={[0.01, 0.01, height, 8]} />
-                      <meshBasicMaterial color="#00e5ff" transparent opacity={0.6} />
-                    </mesh>
-                    
-                    <Html 
-                      position={[hoverPosition[0], endY + 0.6, hoverPosition[2]]}
-                      center
-                      distanceFactor={15}
-                      style={{
-                        pointerEvents: 'none',
-                        userSelect: 'none',
-                      }}
-                    >
-                      <div style={{
-                        background: 'rgba(10, 25, 41, 0.9)',
-                        border: '1px solid #00e5ff',
-                        borderRadius: '8px',
-                        padding: '4px 10px',
-                        color: '#ffffff',
-                        fontFamily: '"Outfit", "Inter", sans-serif',
-                        fontSize: '11px',
-                        fontWeight: 'bold',
-                        whiteSpace: 'nowrap',
-                        boxShadow: '0 4px 20px rgba(0, 229, 255, 0.4)',
-                        backdropFilter: 'blur(6px)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: '2px',
-                        transform: 'translateY(-10px)'
-                      }}>
-                        <span style={{ color: '#00e5ff' }}>Y: {endY.toFixed(2)}m</span>
-                        <span style={{ fontSize: '9px', opacity: 0.8 }}>({Math.floor(endY / 0.5) + 1}段目)</span>
-                      </div>
-                    </Html>
-                  </group>
-                );
-              })()}
-
               {selectedShape === 'area_select' && areaFirstPoint && selectedAreaBlocks === null ? (() => {
                 const currentHoverY = hoverPosition[1] + areaHeightOffset;
                 const sizeX = Math.abs(hoverPosition[0] - areaFirstPoint[0]) + 0.5;

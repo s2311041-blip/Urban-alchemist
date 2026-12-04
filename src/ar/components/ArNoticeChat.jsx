@@ -141,11 +141,19 @@ function ChipOptionButton({ active, onClick, children, accent = AR_THEME.accent 
   );
 }
 
+function formatWorldPin(pin) {
+  const lat = Number(pin?.lat);
+  const lng = Number(pin?.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  return `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+}
+
 function NoticeConfirmCard({
   draft,
   category,
   onConfirm,
   onManual,
+  onReviseContent,
   onEditLocation,
   isEdit,
 }) {
@@ -238,8 +246,8 @@ function NoticeConfirmCard({
         >
           <MapPin size={16} color={AR_THEME.accent} style={{ marginTop: 2, flexShrink: 0 }} />
           <span style={{ fontSize: 12, lineHeight: 1.45 }}>
-            {draft.worldPin
-              ? `📍 取得した位置: ${draft.worldPin.lat.toFixed(5)}, ${draft.worldPin.lng.toFixed(5)}（タップして地図で微調整）`
+            {formatWorldPin(draft.worldPin)
+              ? `📍 取得した位置: ${formatWorldPin(draft.worldPin)}（タップして地図で微調整）`
               : '📍 位置を取得中…（タップして地図で指定）'}
           </span>
         </button>
@@ -263,6 +271,26 @@ function NoticeConfirmCard({
       >
         {isEdit ? 'この内容で保存' : 'この内容で共有する'}
       </button>
+      {onReviseContent && (
+        <button
+          type="button"
+          onClick={onReviseContent}
+          style={{
+            width: '100%',
+            padding: 12,
+            borderRadius: 14,
+            border: '1px solid rgba(255,255,255,0.18)',
+            background: 'rgba(255,255,255,0.06)',
+            color: AR_THEME.text,
+            fontWeight: 600,
+            fontSize: 15,
+            cursor: 'pointer',
+            marginBottom: 8,
+          }}
+        >
+          内容を直す
+        </button>
+      )}
       <button
         type="button"
         onClick={onManual}
@@ -278,7 +306,7 @@ function NoticeConfirmCard({
           cursor: 'pointer',
         }}
       >
-        ちょっと違うかも？（直す）
+        {isEdit ? '分類を直す' : 'ちょっと違うかも？（直す）'}
       </button>
     </div>
   );
@@ -466,7 +494,7 @@ export function ArNoticeChat({
       onChange(patch);
       appendBot(patch.classificationMessage);
 
-      if (categoryId === 'positive_place') {
+      if (categoryId === 'positive_place' && !isEdit) {
         schedulePositiveSubmit(finalPayload);
       } else {
         setPhase('confirm');
@@ -476,7 +504,7 @@ export function ArNoticeChat({
       setPhase('manual');
       appendBot('一番近い気持ちを選んでください');
     }
-  }, [appendBot, onChange, schedulePositiveSubmit]);
+  }, [appendBot, isEdit, onChange, schedulePositiveSubmit]);
 
   useEffect(() => {
     if (bootedRef.current) return;
@@ -620,11 +648,18 @@ export function ArNoticeChat({
     appendUser(getNoticeCategory(categoryId)?.label ?? categoryId);
     appendBot(patch.classificationMessage);
 
-    if (categoryId === 'positive_place') {
+    if (categoryId === 'positive_place' && !isEdit) {
       schedulePositiveSubmit({ ...draft, ...patch });
       return;
     }
     setPhase('confirm');
+  };
+
+  const beginContentEdit = () => {
+    setPhase('chat');
+    setStepIndex(0);
+    setMessages([]);
+    promptForStep('place');
   };
 
   const handleGoBack = () => {
@@ -649,6 +684,10 @@ export function ArNoticeChat({
       return;
     }
     if (stepIndex <= 0) {
+      if (isEdit) {
+        setPhase('confirm');
+        return;
+      }
       onBack();
       return;
     }
@@ -752,7 +791,7 @@ export function ArNoticeChat({
           </div>
         )}
 
-        {phase === 'confirm' && currentCategoryId !== 'positive_place' && (
+        {phase === 'confirm' && (isEdit || currentCategoryId !== 'positive_place') && (
           <NoticeConfirmCard
             draft={draft}
             category={currentCategory}
@@ -761,6 +800,7 @@ export function ArNoticeChat({
               setPhase('manual');
               appendBot('一番近い気持ちを選んでください');
             }}
+            onReviseContent={isEdit ? beginContentEdit : undefined}
             onEditLocation={onEditLocation}
             isEdit={isEdit}
           />

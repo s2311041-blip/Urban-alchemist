@@ -10,9 +10,12 @@ describe('appendWorkshopEnding', () => {
   it('keeps the success ending when every attribute is at least 20', () => {
     const satisfaction = { ...createInitialSatisfaction(), livability: 20 };
     const lines = appendWorkshopEnding(lastLine, solved, satisfaction);
-    expect(lines.map((line) => line.text).join('\n')).toContain('街に届いていた四つの声');
-    expect(lines.map((line) => line.text).join('\n')).toContain('ありがとうございました');
-    expect(lines.map((line) => line.text).join('\n')).not.toContain('ゲームオーバー');
+    const text = lines.map((line) => line.text).join('\n');
+    expect(text).toContain('四つの声に、すべて手を打ちました');
+    expect(text).toContain('自分の街の結果を、歩きながら振り返りますか？');
+    expect(lines.some((line) => line.resultTitle === 'クリア')).toBe(true);
+    expect(lines.some((line) => line.walkReview)).toBe(true);
+    expect(text).not.toContain('ゲームオーバー');
   });
 
   it('ends in game over when any attribute is under 20 after all four are solved', () => {
@@ -22,7 +25,8 @@ describe('appendWorkshopEnding', () => {
     expect(text).toContain('最後の声です。');
     expect(text).toContain('静穏が19');
     expect(text).toContain('移動が18');
-    expect(text).toContain('ゲームオーバー');
+    expect(lines.some((line) => line.resultTitle === 'ゲームオーバー')).toBe(true);
+    expect(lines.some((line) => line.walkReview)).toBe(true);
     expect(text).not.toContain('ありがとうございました');
   });
 

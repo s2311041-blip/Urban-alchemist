@@ -36,7 +36,6 @@ export const BUG_REPORT_COPY = {
   confirmIgnore: '無視で確定する',
   back: '戻る',
   startBuild: 'この型で建築開始',
-  remove: 'この不満を取り下げる',
   placeTypePrefix: '場所タイプ:',
   factorPrefix: '要因：',
 };
@@ -298,25 +297,6 @@ export const BUG_REPORT_STYLE = {
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
-  },
-  removeRow: {
-    display: 'flex',
-    marginTop: '8px',
-  },
-  removeButton: {
-    width: '100%',
-    background: 'rgba(255,68,68,0.14)',
-    color: '#ff7a7a',
-    border: '1px solid rgba(255,68,68,0.4)',
-    padding: '11px 14px',
-    borderRadius: '11px',
-    fontSize: '13px',
-    fontWeight: 'bold',
-    cursor: 'pointer',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: '8px',
   },
 };
 

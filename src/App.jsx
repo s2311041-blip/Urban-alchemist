@@ -75,7 +75,6 @@ export default function App() {
     focusQuestOnIsland: state.focusQuestOnIsland,
     setActiveBug: state.setActiveBug,
     setIsReturning: state.setIsReturning,
-    removeBug: state.removeBug,
     startDIY: state.startDIY,
     setBugChosenPlan: state.setBugChosenPlan,
     placingQuest: state.placingQuest,
@@ -184,7 +183,6 @@ export default function App() {
           setActiveBug={store.setActiveBug}
           setIsReturning={store.setIsReturning}
           bugs={store.bugs}
-          removeBug={store.removeBug}
           startDIY={store.startDIY}
           setBugChosenPlan={store.setBugChosenPlan}
           ignoreQuest={store.ignoreQuest}
