@@ -65,27 +65,28 @@ export const ControlsTutorialCard = () => {
       onPointerDown={(event) => event.stopPropagation()}
       style={{
         position: 'relative',
-        width: 'min(420px, calc(100vw - 36px))',
+        width: 'min(640px, calc(100vw - 48px))',
         background: 'rgba(6, 16, 30, 0.94)',
         color: '#eaf4ff',
         border: '1px solid rgba(144, 202, 249, 0.45)',
         borderRadius: 16,
-        padding: '14px 16px 16px',
+        padding: '18px 20px 18px',
+        fontSize: 16,
         boxShadow: '0 12px 32px rgba(0,0,0,0.35)',
         pointerEvents: 'auto',
       }}
     >
-      <div style={{ fontSize: 12, color: '#90caf9', fontWeight: 800, marginBottom: 4 }}>
+      <div style={{ fontSize: 14, color: '#90caf9', fontWeight: 800, marginBottom: 4 }}>
         操作説明
         {' '}
         {step + 1}
         /
         {STEPS.length}
       </div>
-      <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 8 }}>
+      <div style={{ fontSize: 20, fontWeight: 800, marginBottom: 8 }}>
         {current.practice && buildMode === 'free' ? '試し置き中' : current.title}
       </div>
-      <div style={{ fontSize: 13, lineHeight: 1.55, color: '#eceff1' }}>
+      <div style={{ fontSize: 17, lineHeight: 1.6, color: '#eceff1' }}>
         {current.practice && buildMode === 'free'
           ? '右側に建築パレットが開いています。ひと通り試せたら、「はじめる」ボタンを押すと試し置きが消えて本番がスタートします！'
           : current.body}
@@ -101,6 +102,7 @@ export const ControlsTutorialCard = () => {
             marginTop: 12,
             width: '100%',
             padding: '10px 12px',
+            fontSize: 16,
             borderRadius: 10,
             border: '1px solid rgba(0, 229, 255, 0.45)',
             background: 'rgba(0, 229, 255, 0.12)',
@@ -119,12 +121,12 @@ export const ControlsTutorialCard = () => {
           borderRadius: 10,
           background: 'rgba(0, 229, 255, 0.08)',
           border: '1px solid rgba(0, 229, 255, 0.28)',
-          fontSize: 13,
-          lineHeight: 1.55,
+          fontSize: 16,
+          lineHeight: 1.6,
           color: '#e0f7fa',
         }}
         >
-          <div style={{ fontSize: 12, fontWeight: 800, color: '#80deea', marginBottom: 4 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: '#80deea', marginBottom: 4 }}>
             建築の操作
           </div>
           {BUILD_CONTROLS}
@@ -140,6 +142,7 @@ export const ControlsTutorialCard = () => {
             padding: '10px 8px',
             borderRadius: 10,
             border: 'none',
+            fontSize: 16,
             background: 'rgba(255,255,255,0.08)',
             color: canFinish ? '#b0bec5' : 'rgba(176,190,197,0.35)',
             cursor: canFinish ? 'pointer' : 'not-allowed',
@@ -156,6 +159,7 @@ export const ControlsTutorialCard = () => {
               padding: '10px 8px',
               borderRadius: 10,
               border: 'none',
+              fontSize: 16,
               background: 'rgba(255,255,255,0.08)',
               color: '#eaf4ff',
               cursor: 'pointer',
@@ -176,6 +180,7 @@ export const ControlsTutorialCard = () => {
             padding: '10px 8px',
             borderRadius: 10,
             border: 'none',
+            fontSize: 16,
             background: step === STEPS.length - 1 && !canFinish ? '#455a64' : '#1565c0',
             color: step === STEPS.length - 1 && !canFinish ? 'rgba(255,255,255,0.45)' : '#fff',
             fontWeight: 800,

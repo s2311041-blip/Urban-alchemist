@@ -39,7 +39,7 @@ import {
   getPlanPreviewDeltas,
 } from '../../../utils/planSatisfaction';
 import { IslandSatisfactionBlock } from '../consensus/IslandSatisfactionBlock';
-import { getPersona } from '../../../constants/personas';
+import { formatPersonaNotation, getPersona } from '../../../constants/personas';
 import { workshopPersonaKey } from '../../../store/helpers/workshopIslandSeed';
 import { JokerPlanForm } from '../consensus/JokerPlanForm';
 import {
@@ -117,7 +117,7 @@ export const BugReportOverlay = ({
   const needCategory = NEED_CATEGORY_OPTIONS.find((opt) => opt.needType === bug.needType);
   const placeLabel = bug.placeText?.trim() || getPlaceArchetypeLabel(bug.placeArchetype);
   const persona = getPersona(workshopPersonaKey(bug));
-  const speakerLabel = persona ? `${persona.name}（${persona.role}）` : bug.demographic;
+  const speakerLabel = persona ? `${formatPersonaNotation(persona.key)}（${persona.role}）` : bug.demographic;
   const fallbackPhoto = 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&q=80&w=800';
   const heroPhoto = bug.photo || fallbackPhoto;
   const canEditPost = bug.isMine && bug.sourceQuestId && !bug.solved;
@@ -198,13 +198,13 @@ export const BugReportOverlay = ({
           </div>
           {persona && (
             <div style={{
-              fontSize: 15,
+              fontSize: 18,
               fontWeight: 800,
               color: persona.color,
               marginBottom: 6,
             }}
             >
-              {persona.name}の声
+              {formatPersonaNotation(persona.key)}の声
             </div>
           )}
           <p style={BUG_REPORT_STYLE.comment}>
@@ -311,12 +311,24 @@ export const BugReportOverlay = ({
                               コスト {costLabel}
                             </div>
                           </div>
-                          <div style={{ fontSize: 13, color: '#eceff1', marginBottom: 8, lineHeight: 1.45 }}>
+                          <div style={{ fontSize: 16, fontWeight: 600, color: '#e1f5fe', lineHeight: 1.5 }}>
                             {contextDescription ?? PLAN_DESCRIPTION[plan] ?? ''}
                           </div>
                           {buildHint && (
-                            <div style={{ fontSize: 11, color: '#90a4ae', lineHeight: 1.4 }}>
-                              建築内容：{buildHint}
+                            <div style={{
+                              marginTop: 10,
+                              padding: '8px 10px',
+                              borderRadius: 8,
+                              background: 'rgba(255, 213, 79, 0.16)',
+                              borderLeft: '4px solid #ffd54f',
+                            }}
+                            >
+                              <div style={{ fontSize: 13, fontWeight: 800, color: '#ffd54f', marginBottom: 3 }}>
+                                建築内容
+                              </div>
+                              <div style={{ fontSize: 16, fontWeight: 700, color: '#fff8e1', lineHeight: 1.45 }}>
+                                {buildHint}
+                              </div>
                             </div>
                           )}
                         </button>

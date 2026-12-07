@@ -1,4 +1,4 @@
-import { getPersona } from './personas';
+import { formatPersonaNotation, getPersona } from './personas';
 import {
   MIN_ISLAND_SATISFACTION,
   SATISFACTION_ATTRS,
@@ -16,7 +16,7 @@ export const TUTORIAL_SCENARIO = [
     role: 'システム',
     color: '#90caf9',
     introAttributes: true,
-    text: `市長、着任おめでとうございます。この街には、${rush.name}・${rest.name}・${guard.name}・${quiet.name}——4人の願いが交差しています。`,
+    text: `市長、着任おめでとうございます。この街には、${formatPersonaNotation('link')}・${formatPersonaNotation('place')}・${formatPersonaNotation('inclusive')}・${formatPersonaNotation('livability')}——4人の願いが交差しています。`,
   },
   {
     speaker: '副市長',

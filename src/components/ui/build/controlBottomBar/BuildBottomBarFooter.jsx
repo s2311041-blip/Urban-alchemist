@@ -30,7 +30,7 @@ export const BuildBottomBarFooter = (props) => {
         {/* ガイドメッセージ */}
         <div style={{ 
           color: selectedShape === 'eraser' ? '#ff5252' : selectedShape === 'edit' ? '#ffd54f' : '#00e5ff', 
-          fontWeight: 'bold', fontSize: '11px', display: 'flex', 
+          fontWeight: 'bold', fontSize: '14px', display: 'flex', 
           alignItems: 'center', gap: '6px',
           lineHeight: '1.4'
         }}>
@@ -66,7 +66,7 @@ export const BuildBottomBarFooter = (props) => {
         </div>
 
         {selectedShape !== 'eraser' && selectedShape !== 'edit' && selectedShape !== 'diagonal' && (
-          <div style={{ fontSize: '10px', color: '#aaa', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <div style={{ fontSize: '14px', color: '#eceff1', display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <div style={{ display: 'flex', gap: '8px' }}>
               <span>🔄 【F】で90度回転</span>
             </div>

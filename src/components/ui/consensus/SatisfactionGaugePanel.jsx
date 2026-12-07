@@ -7,10 +7,10 @@ const gaugeRowStyle = {
   marginBottom: '8px',
 };
 
-const gaugeBarContainerStyle = (height = 12) => ({
+const gaugeBarContainerStyle = (height = 12, track = 'rgba(255, 255, 255, 0.1)') => ({
   flex: 1,
   height: `${height}px`,
-  background: 'rgba(255, 255, 255, 0.1)',
+  background: track,
   borderRadius: '6px',
   overflow: 'hidden',
   position: 'relative',
@@ -42,21 +42,22 @@ export function SatisfactionGaugePanel({
   baseline = null,
   deltas = null,
   compact = false,
+  readable = false,
   showMinLine = true,
   showNumericDetail = false,
   title = null,
 }) {
-  const labelWidth = compact ? 44 : 108;
-  const fontSize = compact ? 11 : 13;
-  const barHeight = showNumericDetail ? 14 : (compact ? 12 : 14);
+  const labelWidth = readable ? 64 : (compact ? 44 : 108);
+  const fontSize = readable ? 17 : (compact ? 11 : 13);
+  const barHeight = readable ? 26 : (showNumericDetail ? 14 : (compact ? 12 : 14));
   const detailNumbers = showNumericDetail && baseline != null;
-  const valueColumnWidth = detailNumbers ? 108 : (compact ? 42 : 48);
+  const valueColumnWidth = detailNumbers ? (readable ? 156 : 108) : (compact ? 42 : 48);
 
   return (
     <div>
       {title && (
         <div style={{
-          fontSize: compact ? 12 : 14,
+          fontSize: readable ? 15 : (compact ? 12 : 14),
           color: '#cfd8dc',
           marginBottom: 8,
           fontWeight: 600,
@@ -72,7 +73,7 @@ export function SatisfactionGaugePanel({
           ?? (baseline != null ? Math.round(value - (baseValue ?? 0)) : null);
 
         return (
-          <div style={gaugeRowStyle} key={attr.key}>
+          <div style={{ ...gaugeRowStyle, marginBottom: readable ? 12 : gaugeRowStyle.marginBottom }} key={attr.key}>
             <div style={{
               width: labelWidth,
               fontSize,
@@ -157,7 +158,7 @@ export function SatisfactionGaugePanel({
               width: valueColumnWidth,
               textAlign: 'right',
               fontWeight: 'bold',
-              fontSize: showNumericDetail ? 12 : (compact ? 11 : 13),
+              fontSize: readable ? 18 : (showNumericDetail ? 12 : (compact ? 11 : 13)),
               color: value < MIN_ISLAND_SATISFACTION ? '#ef9a9a' : '#fff',
               flexShrink: 0,
               lineHeight: 1.25,
@@ -165,10 +166,10 @@ export function SatisfactionGaugePanel({
             >
               {detailNumbers ? (
                 <>
-                  <span style={{ color: '#90a4ae', fontWeight: 600 }}>
+                  <span style={{ color: readable ? '#cfd8dc' : '#90a4ae', fontWeight: 600 }}>
                     {Math.round(baseValue ?? 0)}
                   </span>
-                  <span style={{ color: '#78909c', margin: '0 3px' }}>→</span>
+                  <span style={{ color: readable ? '#eceff1' : '#78909c', margin: '0 4px' }}>→</span>
                   <span>{Math.round(value)}</span>
                 </>
               ) : (
@@ -177,9 +178,9 @@ export function SatisfactionGaugePanel({
             </div>
             {delta != null && (showNumericDetail || delta !== 0) && (
               <div style={{
-                width: showNumericDetail ? 40 : 32,
+                width: readable ? 64 : (showNumericDetail ? 40 : 32),
                 textAlign: 'right',
-                fontSize: showNumericDetail ? 12 : 11,
+                fontSize: readable ? 18 : (showNumericDetail ? 12 : 11),
                 fontWeight: 700,
                 color: delta > 0 ? '#81c784' : (delta < 0 ? '#ef5350' : '#b0bec5'),
                 flexShrink: 0,

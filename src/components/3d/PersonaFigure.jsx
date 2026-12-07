@@ -1,6 +1,7 @@
 import React from 'react';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
+import { formatPersonaNotation } from '../../constants/personas';
 
 const SKIN = '#ffccbc';
 const EYE = '#212121';
@@ -357,7 +358,7 @@ export function PersonaFigure({
             cursor: 'pointer',
           }}
         >
-          <div style={{ color: persona.color }}>{persona.name}</div>
+          <div style={{ color: persona.color }}>{formatPersonaNotation(persona.key)}</div>
           <div style={{ fontSize: 10, fontWeight: 600, opacity: 0.85 }}>{persona.role}</div>
         </div>
       </Html>

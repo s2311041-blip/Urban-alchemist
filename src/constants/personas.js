@@ -18,7 +18,7 @@ export const PERSONAS = [
   },
   {
     key: 'inclusive',
-    name: '安全・安心にまちを利用したい人',
+    name: '安全・安心に利用したい人',
     role: '車椅子・ベビーカー',
     blurb: '段差や危険をなくしたい',
     color: SATISFACTION_ATTR_BY_KEY.inclusive.color,
@@ -36,6 +36,15 @@ const byKey = Object.fromEntries(PERSONAS.map((persona) => [persona.key, persona
 
 export function getPersona(key) {
   return byKey[key] ?? null;
+}
+
+/** チュートリアル・NPC頭上・資料で使う表記 */
+export function formatPersonaNotation(key) {
+  const persona = getPersona(key);
+  const shortLabel = SATISFACTION_ATTR_BY_KEY[key]?.shortLabel;
+  if (!persona) return shortLabel ?? '';
+  if (!shortLabel) return persona.name;
+  return `【${shortLabel}】${persona.name}`;
 }
 
 export function getPersonaByAttribute(attributeKey) {

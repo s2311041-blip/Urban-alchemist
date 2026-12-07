@@ -23,7 +23,7 @@ describe('appendWorkshopEnding', () => {
     const lines = appendWorkshopEnding(lastLine, solved, satisfaction);
     const text = lines.map((line) => line.text).join('\n');
     expect(text).toContain('最後の声です。');
-    expect(text).toContain('静穏が19');
+    expect(text).toContain('静けさが19');
     expect(text).toContain('移動が18');
     expect(lines.some((line) => line.resultTitle === 'ゲームオーバー')).toBe(true);
     expect(lines.some((line) => line.walkReview)).toBe(true);

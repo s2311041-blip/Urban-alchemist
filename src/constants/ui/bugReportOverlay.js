@@ -150,14 +150,14 @@ export const BUG_REPORT_STYLE = {
   chipBase: {
     padding: '6px 12px',
     borderRadius: '10px',
-    fontSize: '13px',
+    fontSize: '14px',
     fontWeight: 'bold',
   },
   iconChipBase: {
     ...{
       padding: '6px 12px',
       borderRadius: '10px',
-      fontSize: '12px',
+      fontSize: '14px',
       fontWeight: 'bold',
     },
     display: 'inline-flex',
@@ -175,7 +175,7 @@ export const BUG_REPORT_STYLE = {
     border: '1px solid rgba(206,147,216,0.55)',
     padding: '6px 12px',
     borderRadius: '10px',
-    fontSize: '12px',
+    fontSize: '14px',
     fontWeight: 'bold',
   },
   comment: {
@@ -224,7 +224,7 @@ export const BUG_REPORT_STYLE = {
     gap: 10,
   },
   planTitle: {
-    fontSize: '14px',
+    fontSize: '16px',
     fontWeight: 'bold',
     color: '#b3e5fc',
   },
@@ -239,8 +239,8 @@ export const BUG_REPORT_STYLE = {
     color: '#f8fbff',
     cursor: 'pointer',
     padding: '14px 16px',
-    fontSize: '14px',
-    lineHeight: 1.4,
+    fontSize: '15px',
+    lineHeight: 1.45,
     transition: 'all 0.18s ease',
     minHeight: 0,
   },
@@ -253,18 +253,18 @@ export const BUG_REPORT_STYLE = {
   },
   planLabel: {
     fontWeight: 'bold',
-    fontSize: '18px',
+    fontSize: '20px',
     lineHeight: 1.3,
   },
   planOrdinal: {
-    fontSize: '12px',
+    fontSize: '14px',
     opacity: 0.95,
     fontWeight: 'bold',
     flexShrink: 0,
   },
   planHint: {
-    opacity: 0.9,
-    fontSize: '13px',
+    opacity: 0.95,
+    fontSize: '15px',
     lineHeight: 1.4,
     marginTop: 6,
   },
@@ -367,7 +367,7 @@ export const getPlanGridStyle = (count) => ({
   ...BUG_REPORT_STYLE.planGrid,
   gridTemplateColumns: count >= 4
     ? 'repeat(2, minmax(0, 1fr))'
-    : (count <= 1 ? '1fr' : 'repeat(auto-fit, minmax(200px, 1fr))'),
+    : (count <= 1 ? '1fr' : 'repeat(auto-fit, minmax(260px, 1fr))'),
 });
 
 export const getPlanCardStyle = ({ active, accent }) => ({

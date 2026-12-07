@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ClipboardList, X, User, Users, Pencil } from 'lucide-react';
 import { PLACE_ARCHETYPE_LABELS } from '../../../utils/placePresets';
 import { normalizeQuestStatus, isQuestResolved, isQuestOnIsland, canStartQuestPlacement } from '../../../store/helpers/questState';
-import { getPersona } from '../../../constants/personas';
+import { formatPersonaNotation, getPersona } from '../../../constants/personas';
 import { workshopPersonaKey } from '../../../store/helpers/workshopIslandSeed';
 import {
   QUEST_OWNER_FILTER_OPTIONS,
@@ -19,7 +19,7 @@ import {
 
 const getSpeakerLabel = (quest) => {
   const persona = getPersona(workshopPersonaKey(quest));
-  if (persona) return `${persona.name}（${persona.role}）`;
+  if (persona) return `${formatPersonaNotation(persona.key)}（${persona.role}）`;
   return quest?.demographic ?? '';
 };
 

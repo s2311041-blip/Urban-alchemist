@@ -42,11 +42,8 @@ export function buildPlanResolutionFeedback({
     });
 
   const planLabel = getPlanContextLabel(needType, planId, sourceAnnotationId) ?? planId;
-  const snippet = typeof questComment === 'string' && questComment.length > 0
-    ? questComment.slice(0, 16)
-    : 'この不満';
   const systemText = workshop?.systemText
-    ?? `「${snippet}…」を\n${planLabel}で解決しました。`;
+    ?? `この声には、「${planLabel}」で応えました。`;
 
   const parts = [
     {
@@ -93,16 +90,12 @@ export function buildJokerResolutionFeedback({
 }) {
   if (!jokerPlan) return null;
 
-  const snippet = typeof questComment === 'string' && questComment.length > 0
-    ? questComment.slice(0, 16)
-    : 'この不満';
-
   const parts = [
     {
       speaker: 'システム',
       role: '進行',
       color: '#90caf9',
-      text: `「${snippet}…」に\n参加者案「${jokerPlan.title}」を実行しました。`
+      text: `この声には、独自案「${jokerPlan.title}」で応えました。`
     }
   ];
 

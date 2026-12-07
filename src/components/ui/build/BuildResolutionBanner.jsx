@@ -60,32 +60,54 @@ export const BuildResolutionBanner = () => {
     ? questDecisions?.[activeBuildBug.sourceQuestId]
     : null;
   const blocksPlaced = decision?.blocksPlaced ?? buildSession?.blockCount ?? 0;
-  const deficit = progress.reduce((sum, item) => sum + Math.max(0, item.required - item.current), 0);
-  const remaining = buildCheck?.ok ? 0 : Math.max(deficit, progress.length > 0 ? 1 : 0);
   const missionColor = buildCheck?.ok ? '#c8f7c5' : '#ffd180';
   const jokerRequired = activeBuildPlan === JOKER_PLAN_ID
     ? getJokerRequiredBlocks(buildSession?.jokerBudgetCost)
     : null;
-  const hint = workshopPlan?.clearText
-    ?? (jokerRequired != null
-      ? `この場所の近くに、好きなブロックを${jokerRequired}個以上置いてください。`
-      : activeBuildPlan
-        ? getPlanHint(activeBuildPlan, activeBuildBug?.scale)
-        : '先に不満画面で解決型を選択してください。');
+  const hint = jokerRequired != null
+    ? 'この場所の近くに置いてください。'
+    : activeBuildPlan
+      ? (workshopPlan ? null : getPlanHint(activeBuildPlan, activeBuildBug?.scale))
+      : '先に不満画面で解決型を選択してください。';
   const planLabel = activeBuildPlan === JOKER_PLAN_ID
     ? '独自案'
     : getPlanContextLabel(needType, activeBuildPlan, activeBuildBug?.sourceAnnotationId);
+  const conditionBadges = progress.map((item) => ({
+    key: item.name,
+    label: item.name,
+    current: Math.min(item.current, item.required),
+    required: item.required,
+    done: item.current >= item.required,
+  }));
+  const capBadge = Number.isFinite(blockCap) ? {
+    key: 'cap',
+    label: '上限',
+    current: blocksPlaced,
+    required: blockCap,
+    done: false,
+  } : null;
+  const badgeStyle = (done) => ({
+    display: 'inline-flex',
+    alignItems: 'center',
+    padding: '6px 10px',
+    borderRadius: 999,
+    background: done ? 'rgba(129, 199, 132, 0.22)' : 'rgba(255,255,255,0.08)',
+    border: `1px solid ${done ? 'rgba(129, 199, 132, 0.75)' : 'rgba(255,255,255,0.28)'}`,
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 800,
+    lineHeight: 1.2,
+  });
 
   return (
     <div style={{
       position: 'absolute',
       top: '18px',
-      left: '50%',
-      transform: 'translateX(-50%)',
+      left: 'max(16px, min(calc((100vw - min(720px, 100vw - 400px)) / 2), calc(100vw - 392px - min(720px, 100vw - 400px))))',
       zIndex: 1200,
-      width: 'min(580px, calc(100vw - 380px))',
+      width: 'min(720px, calc(100vw - 400px))',
       maxWidth: 'calc(100vw - 24px)',
-      background: 'rgba(6, 16, 30, 0.92)',
+      background: 'rgba(6, 16, 30, 0.96)',
       border: `1px solid ${buildCheck?.ok ? 'rgba(129, 199, 132, 0.6)' : 'rgba(255, 183, 77, 0.65)'}`,
       borderRadius: '14px',
       padding: '10px 12px',
@@ -101,42 +123,63 @@ export const BuildResolutionBanner = () => {
         gap: 8,
         alignItems: 'center',
         marginBottom: 6,
-        fontSize: 13,
+        fontSize: 16,
         fontWeight: 800,
         color: missionColor,
       }}
       >
         <span>建築ミッション</span>
-        <span>{buildCheck?.ok ? '条件達成' : `未完了（あと${remaining}個）`}</span>
+        <span>{buildCheck?.ok ? '条件達成' : '未完了'}</span>
       </div>
       {planLabel && (
-        <div style={{ fontSize: 13, fontWeight: 800, color: '#fff8e1', lineHeight: 1.4, marginBottom: 4 }}>
+        <div style={{ fontSize: 16, fontWeight: 800, color: '#fff8e1', lineHeight: 1.4, marginBottom: 8 }}>
           選択：{planLabel}
         </div>
       )}
-      <div style={{ fontSize: 12, color: missionColor, lineHeight: 1.45, fontWeight: 700 }}>
-        {hint}
-        {progress.length > 0 && (
-          <span>
-            {' '}
-            {progress.map((item) => `[ ${item.name} ${Math.min(item.current, item.required)} / ${item.required} 個 ]`).join(' ')}
-          </span>
-        )}
-      </div>
+      {hint && (
+        <div style={{ fontSize: 15, color: missionColor, lineHeight: 1.45, fontWeight: 700, marginBottom: 8 }}>
+          {hint}
+        </div>
+      )}
+      {conditionBadges.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 16, fontWeight: 800, color: missionColor }}>クリア条件：</span>
+          {conditionBadges.map((badge) => (
+            <span key={badge.key} style={badgeStyle(badge.done)}>
+              {`[ ${badge.label} ${badge.current} / ${badge.required} ]`}
+            </span>
+          ))}
+        </div>
+      )}
       <div style={{
         marginTop: 8,
-        paddingTop: 8,
-        borderTop: '1px solid rgba(255,255,255,0.1)',
-        fontSize: 12,
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: 10,
+        fontSize: 15,
         color: '#eceff1',
         fontWeight: 700,
       }}
       >
-        自由装飾を含めたブロック上限： {blocksPlaced} / {blockCap} 個（確定時コスト：{policyCost}）
+        <span>
+          確定時コスト
+          {' '}
+          {policyCost}
+        </span>
+        {capBadge && (
+          <span>
+            ブロック数上限
+            {' '}
+            {capBadge.current}
+            {' / '}
+            {capBadge.required}
+          </span>
+        )}
       </div>
       {buildFinishError && (
         <div style={{
-          fontSize: '11px',
+          fontSize: '14px',
           color: '#ffab91',
           marginTop: '5px',
           lineHeight: 1.35,

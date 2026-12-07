@@ -46,7 +46,7 @@ export function IslandSatisfactionBlock({
   const shellStyle = variant === 'overlay'
     ? {
       marginBottom: 12,
-      padding: '10px 12px',
+      padding: '12px 14px',
       borderRadius: 12,
       background: 'rgba(0,0,0,0.5)',
       border: isPreview
@@ -75,10 +75,10 @@ export function IslandSatisfactionBlock({
         flexWrap: 'wrap',
       }}
       >
-        <div style={{ fontSize: 12, fontWeight: 700, color: titleColor }}>
+        <div style={{ fontSize: variant === 'overlay' ? 18 : 12, fontWeight: 700, color: titleColor }}>
           {isPreview ? '街全体の満足度（選択中プラン）' : '街全体の満足度（現在）'}
           {effect?.budgetCost != null && isPreview && (
-            <span style={{ color: '#90a4ae', fontWeight: 500, marginLeft: 8 }}>
+            <span style={{ color: variant === 'overlay' ? '#ffe082' : '#90a4ae', fontWeight: 700, marginLeft: 8, fontSize: variant === 'overlay' ? 18 : undefined }}>
               施策コスト
               {' '}
               {effect.budgetCost}
@@ -87,10 +87,10 @@ export function IslandSatisfactionBlock({
             </span>
           )}
         </div>
-        <div style={{ fontSize: 11, color: '#90a4ae', fontWeight: 600 }}>
+        <div style={{ fontSize: variant === 'overlay' ? 18 : 11, color: variant === 'overlay' ? '#eceff1' : '#90a4ae', fontWeight: 700 }}>
           残り予算
           {' '}
-          <span style={{ color: '#ffca28', fontWeight: 700 }}>
+          <span style={{ color: '#ffca28', fontWeight: 800, fontSize: variant === 'overlay' ? 22 : undefined }}>
             {remainingBudget}
           </span>
         </div>
@@ -99,6 +99,7 @@ export function IslandSatisfactionBlock({
         values={isPreview ? preview : islandSatisfaction}
         baseline={isPreview ? islandSatisfaction : null}
         compact={compact}
+        readable={variant === 'overlay'}
         showMinLine
         showNumericDetail
       />

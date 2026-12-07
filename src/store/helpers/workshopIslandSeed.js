@@ -1,5 +1,5 @@
 import { NEED_TYPE_TO_DEFAULT_TYPE } from '../../constants/barrierData';
-import { getPersona } from '../../constants/personas';
+import { formatPersonaNotation, getPersona } from '../../constants/personas';
 import { WORKSHOP_CHALLENGES } from '../../constants/workshopChallenges';
 import { createDefaultPlacedBlocks, createPresetForQuestPlacement } from '../../utils/placePresets';
 import { getIslandTopYAt } from '../../utils/terrainPlacement';
@@ -32,7 +32,7 @@ const cornerPosition = (islandChunks, [x, z]) => {
 
 const personaDemographic = (personaKey) => {
   const persona = getPersona(personaKey);
-  return persona ? `${persona.name}（${persona.role}）` : '';
+  return persona ? `${formatPersonaNotation(personaKey)}（${persona.role}）` : '';
 };
 
 const CORNER_BY_PERSONA = {

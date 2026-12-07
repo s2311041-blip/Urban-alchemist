@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { SATISFACTION_ATTRS, SATISFACTION_ATTR_BY_KEY } from '../../../constants/satisfactionAttributes';
-import { getPersona } from '../../../constants/personas';
+import { formatPersonaNotation } from '../../../constants/personas';
 
 const OVERLAY_STYLE = {
   position: 'absolute',
@@ -58,19 +58,16 @@ function AttributeIntroGrid() {
             }}
           />
           <div style={{
-            padding: '6px 10px',
+            padding: '10px 14px',
             borderTop: `2px solid ${attr.color}`,
             background: `${attr.color}18`,
             flexShrink: 0,
           }}
           >
-            <div style={{ fontSize: 13, fontWeight: 800, color: attr.color, lineHeight: 1.35 }}>
-              {getPersona(attr.key)?.name ?? attr.shortLabel}
+            <div style={{ fontSize: 20, fontWeight: 800, color: attr.color, lineHeight: 1.35 }}>
+              {formatPersonaNotation(attr.key)}
             </div>
-            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.82)', lineHeight: 1.3, marginTop: 2 }}>
-              {attr.label}
-            </div>
-            <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.72)', lineHeight: 1.3, marginTop: 2 }}>
+            <div style={{ fontSize: 18, color: 'rgba(255,255,255,0.88)', lineHeight: 1.4, marginTop: 2 }}>
               {attr.hint}
             </div>
           </div>
@@ -134,7 +131,7 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
   const currentLine = scenario?.[step];
   const accentColor = useMemo(() => getLineColor(currentLine), [currentLine]);
   const isVisualStep = Boolean(currentLine?.introAttributes || currentLine?.attributeKey);
-  const dialogWidth = isVisualStep ? 'min(96vw, 1200px)' : 'min(90vw, 540px)';
+  const dialogWidth = isVisualStep ? 'min(98vw, 1680px)' : 'min(96vw, 1480px)';
 
   const handleNext = () => {
     if (step < scenario.length - 1) {
@@ -154,7 +151,7 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
   return (
     <div style={{
       ...OVERLAY_STYLE,
-      padding: isVisualStep ? '8px' : '16px',
+      padding: isVisualStep ? '10px' : '4vh 3vw',
     }}
     >
       <div style={{
@@ -166,7 +163,8 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        maxHeight: isVisualStep ? '96vh' : '92vh',
+        maxHeight: '96vh',
+        minHeight: isVisualStep ? 'min(92vh, 980px)' : 'min(68vh, 740px)',
       }}
       >
         <div style={{
@@ -195,22 +193,22 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
             <SpeakerAvatar line={currentLine} color={accentColor} />
           </div>
           <div>
-            <div style={{ fontSize: '13px', color: 'rgba(255,255,255,0.6)', fontWeight: 500, marginBottom: '2px' }}>
+            <div style={{ fontSize: isVisualStep ? '16px' : '18px', color: 'rgba(255,255,255,0.6)', fontWeight: 500, marginBottom: '2px' }}>
               {currentLine.role}
             </div>
-            <div style={{ fontSize: '18px', fontWeight: 800, color: accentColor }}>
-              {currentLine.speaker}
+            <div style={{ fontSize: isVisualStep ? '24px' : '28px', fontWeight: 800, color: accentColor }}>
+              {currentLine.attributeKey ? formatPersonaNotation(currentLine.attributeKey) : currentLine.speaker}
             </div>
           </div>
         </div>
 
         <div style={{
-          padding: isVisualStep ? '16px 20px 20px' : '20px 24px 24px',
+          padding: isVisualStep ? '16px 20px 20px' : '28px 40px 32px',
           display: 'flex',
           flexDirection: 'column',
           gap: isVisualStep ? '12px' : '16px',
-          flex: isVisualStep ? '1 1 auto' : undefined,
-          minHeight: isVisualStep ? 0 : '140px',
+          flex: '1 1 auto',
+          minHeight: isVisualStep ? 0 : 'min(28vh, 280px)',
           justifyContent: isVisualStep ? 'flex-start' : 'center',
           overflowY: 'auto',
         }}
@@ -233,8 +231,8 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
             </div>
           )}
           <div style={{
-            fontSize: isVisualStep ? '16px' : '17px',
-            lineHeight: 1.6,
+            fontSize: isVisualStep ? '24px' : '36px',
+            lineHeight: 1.65,
             color: '#eceff1',
             whiteSpace: 'pre-wrap',
             textShadow: '0 2px 4px rgba(0,0,0,0.5)',
@@ -255,7 +253,7 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
           flexShrink: 0,
         }}
         >
-          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>
+          <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.55)' }}>
             {step + 1}
             /
             {scenario.length}
@@ -271,7 +269,7 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
                   border: '1px solid rgba(255,255,255,0.28)',
                   padding: '10px 20px',
                   borderRadius: '12px',
-                  fontSize: '15px',
+                  fontSize: '17px',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
@@ -287,7 +285,7 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
                   border: `1px solid ${accentColor}66`,
                   padding: '10px 24px',
                   borderRadius: '12px',
-                  fontSize: '15px',
+                  fontSize: '17px',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
@@ -305,7 +303,7 @@ export const NarrativeDialog = ({ scenario, onClose }) => {
                 border: `1px solid ${accentColor}66`,
                 padding: '10px 24px',
                 borderRadius: '12px',
-                fontSize: '15px',
+                fontSize: '17px',
                 fontWeight: 700,
                 cursor: 'pointer',
                 display: 'flex',
