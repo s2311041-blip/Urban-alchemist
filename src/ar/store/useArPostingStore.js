@@ -18,6 +18,7 @@ import {
   likeAnnotation,
   mergeLikeMetaIntoAnnotations,
 } from '../api/likesClient';
+import { normalizeParticipantNumber, ownsAnnotation } from '../utils/participantNumber';
 
 const STORAGE_KEY = 'urban_alchemist_ar_rq2_v2';
 
@@ -35,6 +36,7 @@ export const useArPostingStore = create(
   persist(
     (set, get) => ({
       authorId: getLocalAuthorId(),
+      participantNumber: null,
       profileTags: [],
       totalPoints: 0,
       annotations: [],
@@ -47,6 +49,15 @@ export const useArPostingStore = create(
       setAuthorId: (authorId) => {
         if (authorId) set({ authorId });
       },
+
+      setParticipantNumber: (raw) => {
+        const participantNumber = normalizeParticipantNumber(raw);
+        if (!participantNumber) return false;
+        set({ participantNumber });
+        return true;
+      },
+
+      clearParticipantNumber: () => set({ participantNumber: null }),
 
       markHelpSeen: () => set({ helpSeenOnce: true }),
 
@@ -62,13 +73,14 @@ export const useArPostingStore = create(
             a?.id && !knownIds.has(a.id) && !remoteIds.has(a.id)
           ));
           const authorId = get().authorId;
+          const participantNumber = get().participantNumber;
           const merged = mergeAnnotations(
             get().annotations,
             [...remote, ...pending],
             get().deletedAnnotationIds,
           ).map((a) => ({
             ...a,
-            isMine: a.authorId === authorId,
+            isMine: ownsAnnotation(a, authorId, participantNumber),
           }));
           const likeMeta = await fetchLikeMetaForAnnotations(merged.map((a) => a.id));
           set({
@@ -88,9 +100,9 @@ export const useArPostingStore = create(
       },
 
       likeAnnotationById: async (annotationId) => {
-        const { authorId, annotations } = get();
+        const { authorId, participantNumber, annotations } = get();
         const target = annotations.find((a) => a.id === annotationId);
-        if (!target || target.isMine || target.authorId === authorId) {
+        if (!target || ownsAnnotation(target, authorId, participantNumber)) {
           throw new Error('not_allowed');
         }
         if (target.likedByMe) throw new Error('already_liked');
@@ -114,8 +126,8 @@ export const useArPostingStore = create(
           throw new Error(errors[0]);
         }
 
-        const { authorId, profileTags } = get();
-        const record = buildAnnotationFromDraft(draft, { authorId, profileTags });
+        const { authorId, participantNumber, profileTags } = get();
+        const record = buildAnnotationFromDraft(draft, { authorId, profileTags, participantNumber });
         record.authorId = authorId;
         record.isMine = true;
 
@@ -141,14 +153,15 @@ export const useArPostingStore = create(
           throw new Error(errors[0]);
         }
 
-        const { authorId, profileTags, annotations } = get();
+        const { authorId, participantNumber, profileTags, annotations } = get();
         const existing = annotations.find((a) => a.id === id);
-        if (!existing || existing.authorId !== authorId) {
+        if (!ownsAnnotation(existing, authorId, participantNumber)) {
           throw new Error('not allowed');
         }
         const record = buildAnnotationFromDraft(draft, {
           authorId,
           profileTags,
+          participantNumber: participantNumber ?? existing.participantNumber ?? null,
           existingId: id,
           existingCreatedAt: existing.createdAt,
         });
@@ -184,13 +197,14 @@ export const useArPostingStore = create(
       },
 
       exportJson: () => {
-        const { annotations, profileTags, totalPoints, authorId } = get();
+        const { annotations, profileTags, totalPoints, authorId, participantNumber } = get();
         return JSON.stringify({
           schema: 'urban-alchemist-ar-rq1-v2',
           version: 2,
           apiMode: getApiMode(),
           exportedAt: new Date().toISOString(),
           authorId,
+          participantNumber,
           profileTags,
           totalPoints,
           annotations: annotations.map(annotationToExportRecord),
@@ -212,6 +226,7 @@ export const useArPostingStore = create(
       name: STORAGE_KEY,
       partialize: (state) => ({
         authorId: state.authorId,
+        participantNumber: state.participantNumber,
         profileTags: state.profileTags,
         totalPoints: state.totalPoints,
         annotations: state.annotations,

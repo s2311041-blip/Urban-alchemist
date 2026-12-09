@@ -12,6 +12,8 @@ import { AR_HOME } from '../constants/arTheme';
 const WORKSHOP_HINTS = ['歩きやすい', '休める場所', '段差・暗い道'];
 
 export function ArHomeScreen({
+  participantNumber,
+  onChangeNumber,
   onRecord,
   onView,
   onHelp,
@@ -29,6 +31,14 @@ export function ArHomeScreen({
             <p style={styles.lead}>
               街の気づきを記録し、みんなの声を見る
             </p>
+            {participantNumber ? (
+              <div style={styles.numberRow}>
+                <span style={styles.numberChip}>整理番号 {participantNumber}</span>
+                <button type="button" onClick={onChangeNumber} style={styles.changeBtn}>
+                  番号を変える
+                </button>
+              </div>
+            ) : null}
           </div>
           <button type="button" onClick={onHelp} aria-label="アプリの使い方" style={styles.helpBtn}>
             <HelpCircle size={22} color={AR_HOME.textSecondary} />
@@ -115,6 +125,29 @@ const styles = {
     letterSpacing: '-0.02em',
     color: AR_HOME.text,
     lineHeight: 1.15,
+  },
+  numberRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 12,
+  },
+  numberChip: {
+    fontSize: 15,
+    fontWeight: 800,
+    color: AR_HOME.primary,
+    background: AR_HOME.primarySoft,
+    borderRadius: 999,
+    padding: '6px 12px',
+  },
+  changeBtn: {
+    border: 'none',
+    background: 'transparent',
+    color: AR_HOME.textSecondary,
+    fontSize: 14,
+    fontWeight: 700,
+    cursor: 'pointer',
+    padding: 0,
   },
   lead: {
     margin: '8px 0 0',

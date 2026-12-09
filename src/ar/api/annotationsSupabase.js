@@ -14,6 +14,7 @@ function rowToAnnotation(row) {
     ...payload,
     id: row.id,
     authorId: row.author_id,
+    participantNumber: row.participant_number ?? payload.participantNumber ?? null,
     createdAt: new Date(row.created_at).getTime(),
     updatedAt: new Date(row.updated_at).getTime(),
     worldPin: { lat: row.world_pin_lat, lng: row.world_pin_lng },
@@ -27,6 +28,7 @@ function annotationToRow(annotation, authorId) {
   return {
     id: annotation.id,
     author_id: authorId,
+    participant_number: annotation.participantNumber ?? null,
     world_pin_lat: annotation.worldPin.lat,
     world_pin_lng: annotation.worldPin.lng,
     photo_path: photoStoragePath ?? null,
@@ -93,7 +95,11 @@ export async function postAnnotationSupabase(annotation) {
   };
 
   const row = annotationToRow(record, user.id);
-  const { error } = await supabase.from(TABLE).upsert(row, { onConflict: 'id' });
+  let { error } = await supabase.from(TABLE).upsert(row, { onConflict: 'id' });
+  if (error && /participant_number/.test(error.message ?? '')) {
+    const { participant_number: _ignored, ...withoutNumber } = row;
+    ({ error } = await supabase.from(TABLE).upsert(withoutNumber, { onConflict: 'id' }));
+  }
   if (error) throw error;
 
   return { ...record, isMine: true };

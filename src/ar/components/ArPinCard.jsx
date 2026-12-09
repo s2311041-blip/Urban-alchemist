@@ -13,7 +13,9 @@ import {
 export function ArPinCard({ annotation, onClose, authorId, onEdit, initialPhase = 'photo' }) {
   const [phase, setPhase] = useState(initialPhase);
   const [empathyOn, setEmpathyOn] = useState(false);
-  const isMine = annotation.authorId === authorId;
+  const isMine = typeof annotation.isMine === 'boolean'
+    ? annotation.isMine
+    : annotation.authorId === authorId;
   const rows = useMemo(() => getAnnotationStoryRows(annotation), [annotation]);
   const tags = useMemo(() => getAnnotationTags(annotation), [annotation]);
   const frame = getPerspectiveFrame(annotation);
@@ -77,7 +79,9 @@ export function ArPinCard({ annotation, onClose, authorId, onEdit, initialPhase 
           }}
           >
             <span style={badgeStyle(AR_THEME.notice)}>
-              街の気づき
+              {annotation.participantNumber
+                ? `整理番号 ${annotation.participantNumber}`
+                : '街の気づき'}
             </span>
             <button type="button" onClick={onClose} style={iconBtnStyle} aria-label="閉じる">
               <X size={22} />

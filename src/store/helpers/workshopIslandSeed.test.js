@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { layoutBlockY } from '../../utils/placePresets.js';
 import { getIslandTopYAt } from '../../utils/terrainPlacement.js';
 import { QUEST_STATUS } from './questState.js';
-import { createWorkshopIslandState, workshopPersonaKey } from './workshopIslandSeed.js';
+import { applyWorkshopNarrative, createWorkshopIslandState, workshopPersonaKey } from './workshopIslandSeed.js';
 
 describe('createWorkshopIslandState', () => {
   it('starts the island with the four demo complaints already placed', () => {
@@ -12,7 +12,7 @@ describe('createWorkshopIslandState', () => {
     expect(bugs).toHaveLength(4);
     expect(quests.every((quest) => quest.questStatus === QUEST_STATUS.ON_ISLAND)).toBe(true);
     expect(quests.map((quest) => quest.linkedBugId)).toEqual(bugs.map((bug) => bug.id));
-    expect(bugs.map((bug) => bug.comment[0])).toEqual(['駅', '歩', '高', '歩']);
+    expect(bugs.map((bug) => bug.comment[0])).toEqual(['病', '点', '水', '歩']);
     expect(bugs.map((bug) => bug.photo)).toEqual([
       '/workshop/shiomi-bikes.jpg',
       '/workshop/slope-blind.jpg',
@@ -42,11 +42,31 @@ describe('createWorkshopIslandState', () => {
     expect(gap(corners[0], corners[1])).toBe(gap(corners[0], corners[2]));
     expect(gap(corners[1], corners[3])).toBe(gap(corners[2], corners[3]));
     expect(quests.map((quest) => quest.placeText)).toEqual([
-      '駅前・広場',
-      '歩道・道路',
-      '水辺の広場',
+      '病院の出入口',
+      '幹線道路の歩道',
+      '水辺の散歩道',
       '路地・住宅街',
     ]);
+    const saved = applyWorkshopNarrative({
+      sourceAnnotationId: 'ws-shiomi-bikes',
+      comment: '駅前の点字ブロックのすぐ真横',
+      placeText: '駅前・広場',
+      photoPins: [{ id: 'spot', nx: 0.1, ny: 0.1 }],
+      solved: true,
+    });
+    expect(saved.comment.startsWith('病院の駐車場')).toBe(true);
+    expect(saved.comment).not.toMatch(/です。/);
+    expect(saved.placeText).toBe('病院の出入口');
+    expect(saved.solved).toBe(true);
+    expect(saved.photoPins).toEqual([{ id: 'spot', nx: 0.42, ny: 0.58 }]);
+    expect(applyWorkshopNarrative({
+      sourceAnnotationId: 'ws-underpass-rest',
+      photoPins: [],
+    }).photoPins).toEqual([{ id: 'spot', nx: 0.31, ny: 0.62 }]);
+    expect(applyWorkshopNarrative({
+      sourceAnnotationId: 'ws-slope-blind',
+      photoPins: [],
+    }).photoPins).toEqual([{ id: 'spot', nx: 0.50, ny: 0.66 }]);
     expect(workshopPersonaKey({ sourceAnnotationId: 'ws-slope-blind' })).toBe('link');
     expect(workshopPersonaKey({ sourceAnnotationId: 'ar-1792483946203-3yxt010' })).toBe('link');
     expect(workshopPersonaKey({ personaKey: 'place' })).toBe('place');

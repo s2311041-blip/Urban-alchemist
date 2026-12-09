@@ -139,7 +139,7 @@ export function ArMapView({
           annotation={cardPin}
           authorId={authorId}
           onClose={() => setCardPin(null)}
-          onEdit={cardPin.isMine || cardPin.authorId === authorId
+          onEdit={cardPin.isMine
             ? () => {
               setCardPin(null);
               onEditMine?.(cardPin);

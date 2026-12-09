@@ -1,6 +1,10 @@
 /** 地図の初期中心（GPS 未取得時のフォールバック・江東区） */
 export const KOTO_CENTER = { lat: 35.653, lng: 139.826 };
 
+/** 柏の葉ワークショップ会場。写真から選ぶときの地図ピンの初期位置。 */
+export const UDCK_VENUE = { lat: 35.894602, lng: 139.9525722 };
+export const UDCK_MAP_ZOOM = 17;
+
 /** @deprecated 投稿範囲ロック廃止。互換のため残す */
 export const KOTO_BOUNDS = {
   minLat: 35.618,

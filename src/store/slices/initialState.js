@@ -8,6 +8,7 @@ import { DEFAULT_FARMING_PROGRESS } from '../../constants/farmingProgressData'
 import { DEFAULT_ECONOMY, normalizePostStats } from '../../constants/economyData'
 import { syncFerryRoutesForBlocks } from '../helpers/syncFerryRoutes'
 import {
+  applyWorkshopNarrative,
   createWorkshopIslandState,
   hasCurrentWorkshopPosts,
   WORKSHOP_SEED_VERSION,
@@ -20,6 +21,13 @@ import { normalizeCompetition } from '../../constants/competitionData'
 import { DEFAULT_ISLAND_SATISFACTION } from '../../constants/satisfactionAttributes'
 
 /** 路地の道のど真ん中に立てていた鉄柱。課題の中身を表していないので外す。 */
+/** 旧水辺プリセットが車道側に置いていたベンチ。景色のベンチはメッシュ側にある。 */
+const isLegacyWaterfrontBench = (block) => (
+  block?.presetLocked
+  && block?.presetArchetype === 'waterfront'
+  && block?.shape === 'bench'
+);
+
 const isLegacyLaneIronMarker = (block) => (
   block?.presetLocked
   && block?.presetArchetype === 'lane'
@@ -47,7 +55,11 @@ export const createInitialState = (savedData) => {
     : workshopSeed.islandChunks;
   let placedBlocks = hasCurrentWorkshopSeed ? (savedData?.placedBlocks || []) : workshopSeed.placedBlocks;
   if (Array.isArray(placedBlocks)) {
-    placedBlocks = placedBlocks.filter((block) => !isLegacyPlazaSidePath(block) && !isLegacyLaneIronMarker(block));
+    placedBlocks = placedBlocks.filter((block) => (
+      !isLegacyPlazaSidePath(block)
+      && !isLegacyLaneIronMarker(block)
+      && !isLegacyWaterfrontBench(block)
+    ));
   }
   if (Array.isArray(placedBlocks) && placedBlocks.length > 0) {
     const existingArchetypes = new Set(placedBlocks.map(b => b.presetArchetype).filter(Boolean));
@@ -66,8 +78,10 @@ export const createInitialState = (savedData) => {
   return {
   // --- 状態変数 ---
     workshopSeedVersion: WORKSHOP_SEED_VERSION,
-    bugs: hasCurrentWorkshopSeed ? (savedData?.bugs || workshopSeed.bugs) : workshopSeed.bugs,
-    quests: hasCurrentWorkshopSeed ? (savedData?.quests || workshopSeed.quests) : workshopSeed.quests,
+    bugs: (hasCurrentWorkshopSeed ? (savedData?.bugs || workshopSeed.bugs) : workshopSeed.bugs)
+      ?.map(applyWorkshopNarrative),
+    quests: (hasCurrentWorkshopSeed ? (savedData?.quests || workshopSeed.quests) : workshopSeed.quests)
+      ?.map(applyWorkshopNarrative),
   islandChunks,
   activeBug: null,
   isReturning: false,

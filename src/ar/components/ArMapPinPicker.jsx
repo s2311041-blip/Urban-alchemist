@@ -30,9 +30,11 @@ export function ArMapPinPicker({
   hint = '地図をタップ、または赤ピンをドラッグして場所を合わせてください。',
   confirmLabel = 'この位置にピンを置く',
   startAtUser = true,
+  fallbackCenter = KOTO_CENTER,
+  zoom = KOTO_MAP_ZOOM + 2,
   banner = null,
 }) {
-  const start = initialPin ?? (startAtUser ? userGeo : null) ?? KOTO_CENTER;
+  const start = initialPin ?? (startAtUser ? userGeo : null) ?? fallbackCenter;
   const [pin, setPin] = useState(start);
 
   return (
@@ -80,7 +82,7 @@ export function ArMapPinPicker({
       <div style={{ flex: 1, minHeight: 0 }}>
         <MapContainer
           center={[start.lat, start.lng]}
-          zoom={KOTO_MAP_ZOOM + 2}
+          zoom={zoom}
           style={{ height: '100%', width: '100%' }}
         >
           <BoundsLock />

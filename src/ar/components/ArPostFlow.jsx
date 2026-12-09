@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, Check } from 'lucide-react';
 import { useDevicePose } from '../hooks/useDevicePose';
-import { isValidGeoCoordinate } from '../constants/kotoArea';
+import { isValidGeoCoordinate, UDCK_VENUE, UDCK_MAP_ZOOM } from '../constants/kotoArea';
 import { annotationToDraft } from '../utils/postFormSteps';
-import { computePinAtFeet, computePinFromMap, buildCapturePoseAtPhoto } from '../utils/pinPlacement';
+import { computePinAtFeet, computePinFromMap, buildCapturePoseAtPhoto, resolveLibraryMapPin } from '../utils/pinPlacement';
 import { AR_THEME } from '../constants/arTheme';
 import { ArCameraShell } from './ArCameraShell';
 import { ArNoticeChat } from './ArNoticeChat';
@@ -436,10 +436,12 @@ export function ArPostFlow({
     return (
       <ArMapPinPicker
         userGeo={geo ?? draft.authorGeo}
-        initialPin={draft.placementMode === 'map' ? draft.worldPin : null}
+        initialPin={resolveLibraryMapPin(draft)}
         startAtUser={false}
+        fallbackCenter={UDCK_VENUE}
+        zoom={UDCK_MAP_ZOOM}
         title="写真を撮った場所"
-        hint="大まかで大丈夫です。地図をタップするか、ピンを動かして、この写真のあたりを指してください。"
+        hint="ピンは会場の柏の葉アーバンデザインセンターに置いてあります。場所がわかるときはピンを動かしてください。わからないときは、動かさずに進めてください。会場で記録したことが残ります。"
         confirmLabel="この場所で質問へ"
         banner={<div style={{ padding: '12px 16px 0' }}><PostProgress phase="locate" photoSource="library" /></div>}
         onConfirm={(worldPin) => {

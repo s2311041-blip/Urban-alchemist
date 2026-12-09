@@ -69,6 +69,30 @@ export function workshopPersonaKey(record) {
 
 export const WORKSHOP_POST_IDS = WORKSHOP_POSTS.map((post) => post.id);
 
+const WORKSHOP_COPY_BY_ID = Object.fromEntries(
+  WORKSHOP_CHALLENGES.map((challenge) => [challenge.id, challenge]),
+);
+
+/** 進行中のセーブにも、資料の最新の声・場所・写真ピンを載せる。 */
+export function applyWorkshopNarrative(record) {
+  const challenge = WORKSHOP_COPY_BY_ID[record?.sourceAnnotationId];
+  if (!challenge) return record;
+  const demographic = personaDemographic(challenge.personaKey);
+  return {
+    ...record,
+    personaKey: challenge.personaKey,
+    needType: challenge.needType,
+    placeArchetype: challenge.placeArchetype,
+    placeText: challenge.placeText,
+    demographic,
+    whoText: demographic,
+    severity: challenge.severity,
+    comment: challenge.comment,
+    photo: challenge.photo,
+    photoPins: challenge.photoPins,
+  };
+}
+
 /** 4件のデモ投稿がすべてセーブ内にあるときだけ、その進行状況を維持する。 */
 export const hasCurrentWorkshopPosts = (savedData) => {
   const savedIds = new Set(

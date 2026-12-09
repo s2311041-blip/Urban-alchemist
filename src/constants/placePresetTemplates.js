@@ -57,9 +57,8 @@ export const PLACE_PRESET_TEMPLATES = {
   },
 
   /**
-   * 参照: 潮見駅前
-   * -Z 駅舎、中央が広場、+Z が道。左手にバス停、右手に建物。
-   * 点字ブロックの上に自転車・バイクがまたがる。
+   * 柏の葉・病院駐車場の出入口。
+   * -Z が病院、中央が歩道と点字、+Z が車道。生垣・ポール・注意看板はメッシュ側。
    */
   plaza: {
     base: [
@@ -67,19 +66,12 @@ export const PLACE_PRESET_TEMPLATES = {
       { shape: 'path', material: 'stone', offset: [0, -6.5], scale: [6, 1, 3] },
       { shape: 'path', material: 'stone', offset: [0, 7.5], scale: [8, 1, 2.5] },
     ],
-    accents: {
-      R: [{ shape: 'bench', material: 'wood', offset: [-3.5, 0.5], scale: [1, 1, 1] }],
-      P: [{ shape: 'half', material: 'stone', offset: [3.8, 2.8], scale: [1.2, 1, 1] }],
-      M: [{ shape: 'block', material: 'brick', offset: [2.8, 1.2], scale: [0.5, 0.4, 0.5] }],
-      S: [{ shape: 'light_pole', material: 'iron', offset: [0, 2.8], scale: [0.8, 1, 0.8] }],
-      I: [{ shape: 'sign_post', material: 'wood', offset: [-3.5, 2.5], scale: [1, 1, 1] }],
-    },
+    accents: {},
   },
 
   /**
-   * 参照: 高架下の交差（歩道橋・橋脚・信号・バス停・スーパー）
-   * -Z が高架の奥、+Z が手前の歩道。-X にスーパーと歩道橋、+X に車道。
-   * 橋脚はスロープ出口・信号・バス停が交わる地点。
+   * 柏の葉・幹線道路沿いの狭い歩道。
+   * 電柱・点字・未舗装の縁はメッシュ側。
    */
   road: {
     base: [
@@ -88,12 +80,7 @@ export const PLACE_PRESET_TEMPLATES = {
       { shape: 'path', material: 'stone', offset: [9, 0], scale: [3, 1, 2.5] },
       { shape: 'path', material: 'stone', offset: [0, 4.5], scale: [3.5, 1, 2.5] },
     ],
-    accents: {
-      P: [{ shape: 'half', material: 'stone', offset: [0, -2.5], scale: [1.2, 1, 1] }],
-      V: [{ shape: 'light_pole', material: 'iron', offset: [-6, -2.8], scale: [1, 1, 1] }],
-      I: [{ shape: 'sign_post', material: 'wood', offset: [4, 2.8], scale: [1, 1, 1] }],
-      S: [{ shape: 'bench', material: 'wood', offset: [-2, 2.5], scale: [1, 1, 1] }],
-    },
+    accents: {},
   },
 
   /**
@@ -144,18 +131,13 @@ export const PLACE_PRESET_TEMPLATES = {
   },
 
   /**
-   * 水辺：手前で二股。あいだを川が横切り、高架は前後
+   * 柏の葉・水辺の散歩道。歩道、段差だけの車道、ベンチ、木はメッシュ側。
    */
   waterfront: {
     base: [
       { shape: 'waterfront_layout', material: 'stone', offset: [0, 0], scale: [1, 1, 1] },
     ],
-    accents: {
-      L: [{ shape: 'half', material: 'stone', offset: [2.5, 4], scale: [1.2, 1, 1] }],
-      V: [{ shape: 'light_pole', material: 'iron', offset: [-3.5, -2.5], scale: [1, 1, 1] }],
-      R: [{ shape: 'bench', material: 'wood', offset: [3.5, 2], scale: [1, 1, 1] }],
-      M: [{ shape: 'path', material: 'sand', offset: [-3.5, 2.5], scale: [1.5, 1, 1] }],
-    },
+    accents: {},
   },
 
   /**

@@ -15,7 +15,7 @@ const LAYOUT_BUILD_SURFACES = {
   station_layout: { size: [7, 22] },
   bus_stop_layout: { size: [5, 5] },
   plaza_layout: { size: [12, 12] },
-  road_layout: { size: [14, 9] },
+  road_layout: { size: [14, 12] },
   lane_layout: { size: [8, 11] },
   park_layout: { size: [10, 9] },
   waterfront_layout: { size: [12, 10] },

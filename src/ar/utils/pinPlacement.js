@@ -1,5 +1,14 @@
 import { haversineDistanceM, bearingDeg, normalizeHeading } from './geoMath';
 import { H_FOV, V_FOV } from './pinAnchor';
+import { isValidGeoCoordinate, UDCK_VENUE } from '../constants/kotoArea';
+
+/** フォルダ写真の地図ピン。まだ自分で置いていなければ会場（UDCK）。 */
+export function resolveLibraryMapPin({ placementMode, worldPin } = {}) {
+  if (placementMode === 'map' && worldPin && isValidGeoCoordinate(worldPin.lat, worldPin.lng)) {
+    return worldPin;
+  }
+  return UDCK_VENUE;
+}
 
 /** 立っている場所＝ピン（GPS誤差のみ。最も信頼しやすい） */
 export function computePinAtFeet({ authorGeo, headingDeg = 0, pitchDeg = 0 }) {

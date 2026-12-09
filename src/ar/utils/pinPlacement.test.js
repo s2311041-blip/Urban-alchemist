@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildCapturePoseAtPhoto, computePinAtFeet } from './pinPlacement.js';
+import { UDCK_VENUE } from '../constants/kotoArea.js';
+import { buildCapturePoseAtPhoto, computePinAtFeet, resolveLibraryMapPin } from './pinPlacement.js';
 
 describe('computePinAtFeet', () => {
   it('sets worldPin only; capturePose comes at photo', () => {
@@ -7,6 +8,14 @@ describe('computePinAtFeet', () => {
     expect(r.worldPin.lat).toBe(35.65);
     expect(r.capturePose).toBeNull();
     expect(r.placementMode).toBe('feet');
+  });
+});
+
+describe('resolveLibraryMapPin', () => {
+  it('starts at the venue until the person places their own pin', () => {
+    expect(resolveLibraryMapPin({ placementMode: null, worldPin: null })).toEqual(UDCK_VENUE);
+    const moved = { lat: 35.9, lng: 139.96 };
+    expect(resolveLibraryMapPin({ placementMode: 'map', worldPin: moved })).toEqual(moved);
   });
 });
 

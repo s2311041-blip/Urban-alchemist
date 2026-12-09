@@ -17,7 +17,13 @@ const TIME_TAG_ID_TO_LABEL = {
 /**
  * 投稿フローから RQ1/RQ2 共通アノテーションを生成
  */
-export function buildAnnotationFromDraft(draft, { authorId, profileTags = [], existingId, existingCreatedAt } = {}) {
+export function buildAnnotationFromDraft(draft, {
+  authorId,
+  profileTags = [],
+  existingId,
+  existingCreatedAt,
+  participantNumber = null,
+} = {}) {
   const now = Date.now();
   const categoryId = categoryIdFromAnnotation(draft);
   const category = getNoticeCategory(categoryId);
@@ -29,6 +35,7 @@ export function buildAnnotationFromDraft(draft, { authorId, profileTags = [], ex
   return {
     id: existingId ?? draft.id ?? newId(),
     authorId: authorId ?? 'anon',
+    participantNumber: participantNumber || null,
     createdAt: existingCreatedAt ?? now,
     updatedAt: now,
     recordKind: 'notice',
@@ -103,6 +110,7 @@ export function annotationToExportRecord(annotation) {
   return {
     id: annotation.id,
     authorId: annotation.authorId,
+    participantNumber: annotation.participantNumber ?? null,
     recordKind: annotation.recordKind ?? 'notice',
     kind: annotation.kind,
     categoryId: categoryIdFromAnnotation(annotation),

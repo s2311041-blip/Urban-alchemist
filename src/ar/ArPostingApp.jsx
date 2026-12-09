@@ -10,6 +10,8 @@ import { ArMapView } from './components/ArMapView';
 import { ArHelpSheet } from './components/ArHelpSheet';
 import { ArFieldGuide } from './components/ArFieldGuide';
 import { ArLiveView } from './components/ArLiveView';
+import { ArParticipantGate } from './components/ArParticipantGate';
+import { ownsAnnotation } from './utils/participantNumber';
 
 export function ArPostingApp() {
   const [screen, setScreen] = useState('home');
@@ -17,14 +19,18 @@ export function ArPostingApp() {
   const [editTarget, setEditTarget] = useState(null);
   const [postEntry, setPostEntry] = useState(null);
   const [bootReady, setBootReady] = useState(false);
+  const [numberReady, setNumberReady] = useState(() => useArPostingStore.persist.hasHydrated());
 
   const {
     authorId,
+    participantNumber,
     annotations,
     totalPoints,
     helpSeenOnce,
     markHelpSeen,
     setAuthorId,
+    setParticipantNumber,
+    clearParticipantNumber,
     syncAnnotations,
     submitDraft,
     updateDraft,
@@ -34,11 +40,14 @@ export function ArPostingApp() {
     likeAnnotationById,
   } = useArPostingStore(useShallow((s) => ({
     authorId: s.authorId,
+    participantNumber: s.participantNumber,
     annotations: s.annotations,
     totalPoints: s.totalPoints,
     helpSeenOnce: s.helpSeenOnce,
     markHelpSeen: s.markHelpSeen,
     setAuthorId: s.setAuthorId,
+    setParticipantNumber: s.setParticipantNumber,
+    clearParticipantNumber: s.clearParticipantNumber,
     syncAnnotations: s.syncAnnotations,
     submitDraft: s.submitDraft,
     updateDraft: s.updateDraft,
@@ -47,6 +56,14 @@ export function ArPostingApp() {
     getAvailablePoints: s.getAvailablePoints,
     likeAnnotationById: s.likeAnnotationById,
   })));
+
+  useEffect(() => {
+    if (useArPostingStore.persist.hasHydrated()) {
+      setNumberReady(true);
+      return undefined;
+    }
+    return useArPostingStore.persist.onFinishHydration(() => setNumberReady(true));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -92,7 +109,7 @@ export function ArPostingApp() {
 
   const mineMarked = annotations.map((a) => ({
     ...a,
-    isMine: a.authorId === authorId,
+    isMine: ownsAnnotation(a, authorId, participantNumber),
   }));
 
   const myCount = mineMarked.filter((a) => a.isMine).length;
@@ -119,7 +136,7 @@ export function ArPostingApp() {
     setScreen('edit');
   };
 
-  if (!bootReady && screen === 'home') {
+  if (!numberReady || (!bootReady && screen === 'home')) {
     return (
       <div style={{
         minHeight: '100dvh',
@@ -135,10 +152,18 @@ export function ArPostingApp() {
     );
   }
 
+  if (!participantNumber) {
+    return (
+      <ArParticipantGate onSubmit={(number) => setParticipantNumber(number)} />
+    );
+  }
+
   if (screen === 'home') {
     return (
       <>
         <ArHomeScreen
+          participantNumber={participantNumber}
+          onChangeNumber={clearParticipantNumber}
           onRecord={() => setScreen('record')}
           onView={goView}
           onHelp={() => setHelpOpen(true)}
@@ -210,6 +235,7 @@ export function ArPostingApp() {
         <ArFieldGuide
           annotations={mineMarked}
           authorId={authorId}
+          participantNumber={participantNumber}
           totalPoints={totalPoints}
           availablePoints={getAvailablePoints()}
           onLike={async (id) => {

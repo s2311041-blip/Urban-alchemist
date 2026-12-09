@@ -41,27 +41,32 @@ import { findLayoutGroundAt, selectLayoutSurfaceHit } from '../../utils/placeLay
 // We will use standard React-Three-Drei useKeyboardControls if imported.
 import { useKeyboardControls } from '@react-three/drei'
 
-/** 駅前だけ、自転車の区画を空けてバス停側に立たせる。不満地点そのものは動かさない。 */
-const PLAZA_SPEAKER_OFFSET = [-2.15, -0.7];
+/** 不満地点そのものは動かさない。立つ位置だけ、歩道側へ寄せる。 */
+const SPEAKER_OFFSET_BY_ARCHETYPE = {
+  plaza: [1.15, -1.7],
+  road: [-1.45, -2.6],
+};
 
 const speakerStandXZ = (bug, placedBlocks) => {
   const fallback = [bug.pos[0], bug.pos[2]];
-  if (bug.placeArchetype !== 'plaza') return fallback;
+  const offset = SPEAKER_OFFSET_BY_ARCHETYPE[bug.placeArchetype];
+  if (!offset) return fallback;
+  const layoutShape = bug.placeArchetype === 'road' ? 'road_layout' : 'plaza_layout';
   const layout = placedBlocks.find((block) => (
-    block?.shape === 'plaza_layout'
+    block?.shape === layoutShape
     && Array.isArray(block.pos)
     && Math.hypot(block.pos[0] - bug.pos[0], block.pos[2] - bug.pos[2]) < 2
   ));
   if (!layout) {
-    return [fallback[0] + PLAZA_SPEAKER_OFFSET[0], fallback[1] + PLAZA_SPEAKER_OFFSET[1]];
+    return [fallback[0] + offset[0], fallback[1] + offset[1]];
   }
   const angle = ((layout.rotation || 0) * Math.PI) / 180;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   const scaleX = layout.scale?.[0] || 1;
   const scaleZ = layout.scale?.[2] || 1;
-  const ox = PLAZA_SPEAKER_OFFSET[0] * scaleX;
-  const oz = PLAZA_SPEAKER_OFFSET[1] * scaleZ;
+  const ox = offset[0] * scaleX;
+  const oz = offset[1] * scaleZ;
   return [
     layout.pos[0] + ox * cos - oz * sin,
     layout.pos[2] + ox * sin + oz * cos,

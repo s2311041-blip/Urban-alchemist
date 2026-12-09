@@ -46,10 +46,18 @@ export function getAnnotationTags(annotation) {
   return tags;
 }
 
-export function filterAnnotations(annotations, { query = '', activeTagIds = [], scope = 'all', authorId } = {}) {
+export function filterAnnotations(annotations, {
+  query = '',
+  activeTagIds = [],
+  scope = 'all',
+  authorId,
+  participantNumber,
+} = {}) {
   const q = query.trim().toLowerCase();
   return annotations.filter((a) => {
     if (scope === 'mine' && authorId && a.authorId !== authorId) return false;
+    if (scope === 'mine' && participantNumber && a.participantNumber
+      && a.participantNumber !== participantNumber) return false;
     if (activeTagIds.length > 0) {
       const tags = getAnnotationTags(a);
       const ids = tags.map((t) => t.id);

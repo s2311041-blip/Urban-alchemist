@@ -87,6 +87,6 @@ describe('session block count', () => {
 
   it('shows the chosen workshop plan name', () => {
     expect(getPlanContextLabel('S', 'maintenance', 'ws-shiomi-bikes'))
-      .toBe('広場の一角に駐輪スペース・ラックを新設する');
+      .toBe('出入口の路面に減速用の緩やかな段差（ハンプ）と、歩道境界の車止めポールを整備する');
   });
 });

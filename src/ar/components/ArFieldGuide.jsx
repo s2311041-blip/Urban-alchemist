@@ -13,6 +13,7 @@ import {
 export function ArFieldGuide({
   annotations,
   authorId,
+  participantNumber = null,
   totalPoints,
   availablePoints = totalPoints,
   onLike,
@@ -27,8 +28,8 @@ export function ArFieldGuide({
   const [cardPin, setCardPin] = useState(null);
 
   const scoped = useMemo(
-    () => filterAnnotations(annotations, { scope, authorId }),
-    [annotations, scope, authorId],
+    () => filterAnnotations(annotations, { scope, authorId, participantNumber }),
+    [annotations, scope, authorId, participantNumber],
   );
 
   const chips = useMemo(() => collectFilterChips(scoped), [scoped]);
@@ -179,6 +180,7 @@ function FieldGuideCard({ item, onOpen, onEdit, onDelete, onLike, canLike = fals
       />
       <div style={styles.cardBody}>
         <div style={styles.cardKind}>
+          {item.participantNumber ? `整理番号 ${item.participantNumber} · ` : ''}
           {category?.label ?? '街の気づき'}
         </div>
         <p style={styles.cardText}>{item.comment || '—'}</p>
