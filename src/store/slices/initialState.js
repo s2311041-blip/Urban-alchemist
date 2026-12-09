@@ -36,6 +36,13 @@ const isLegacyLaneIronMarker = (block) => (
   && block?.presetNeedType === 'S'
 );
 
+/** 幹線道路プリセットに残っていた歩道板。景色の歩道はメッシュ側にあり、クリア判定に数えられていた。 */
+const isLegacyRoadPath = (block) => (
+  block?.presetLocked
+  && block?.presetArchetype === 'road'
+  && block?.shape === 'path'
+);
+
 /** 駅前の左右に敷いていた低い歩道。床との段差になるので、保存済み配置からも外す。 */
 const isLegacyPlazaSidePath = (block) => (
   block?.presetLocked
@@ -59,6 +66,7 @@ export const createInitialState = (savedData) => {
       !isLegacyPlazaSidePath(block)
       && !isLegacyLaneIronMarker(block)
       && !isLegacyWaterfrontBench(block)
+      && !isLegacyRoadPath(block)
     ));
   }
   if (Array.isArray(placedBlocks) && placedBlocks.length > 0) {

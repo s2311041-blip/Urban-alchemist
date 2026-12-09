@@ -13,10 +13,10 @@ const WOOD_DARK = '#8d6a45';
 const WOOD_GAP = '#6d4c35';
 
 // -X が水辺とデッキ、その隣に木、さらに歩道、+X が段差の先の車道。面は重ねない。
-const WATER = { x: -5.05, z: 0.4, w: 1.9, d: 8.6 };
-const DECK = { x: -3.35, z: 0.5, w: 2.5, d: 7.6 };
-const WALK = { x: 0.25, z: 0.5, w: 4.7, d: 8.2 };
-const ROAD = { x: 3.9, z: 0.45, w: 2.5, d: 8.6 };
+const WATER = { x: -5.25, z: 0.5, w: 1.5, d: 8 };
+const DECK = { x: -3.25, z: 0.5, w: 2.5, d: 8 };
+const WALK = { x: 0.25, z: 0.5, w: 4.5, d: 8 };
+const ROAD = { x: 3.75, z: 0.5, w: 2.5, d: 8 };
 const TREE_X = -3.9;
 
 const ghostProps = (isGhost, opacity = 1) => ({

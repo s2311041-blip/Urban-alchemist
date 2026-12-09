@@ -1172,6 +1172,19 @@ export const Block = React.memo(({
             />
           </mesh>
         )}
+        {shape === 'pole' && poleAxis === 'horizontal' && !isGhost && (
+          <mesh
+            position={[0, 0, 0.25]}
+            onPointerMove={onPointerMove}
+            onPointerOut={onPointerOut}
+            onPointerDown={onPointerDown}
+            onClick={onClick}
+            onDoubleClick={onDoubleClick}
+          >
+            <boxGeometry args={[0.2, 0.5, 0.5]} />
+            <meshBasicMaterial transparent opacity={0} colorWrite={false} depthWrite={false} />
+          </mesh>
+        )}
         {shape === 'rail' ? renderRail() :
          shape === 'door' ? renderDoor() :
          shape === 'bench' ? renderBench() :

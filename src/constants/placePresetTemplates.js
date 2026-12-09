@@ -76,9 +76,6 @@ export const PLACE_PRESET_TEMPLATES = {
   road: {
     base: [
       { shape: 'road_layout', material: 'stone', offset: [0, 0], scale: [1, 1, 1] },
-      { shape: 'path', material: 'stone', offset: [-9, 0], scale: [3, 1, 2.5] },
-      { shape: 'path', material: 'stone', offset: [9, 0], scale: [3, 1, 2.5] },
-      { shape: 'path', material: 'stone', offset: [0, 4.5], scale: [3.5, 1, 2.5] },
     ],
     accents: {},
   },

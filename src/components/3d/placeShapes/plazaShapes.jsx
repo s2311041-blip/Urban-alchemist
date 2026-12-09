@@ -87,10 +87,10 @@ const buildPlazaSideColliders = (sx, sy, sz) => (
 );
 
 const TILE = '#c5ced6';
-const HOTEL = { x: -3.7, z: 0.15, w: 2.2, d: 5.8, h: 2.55 };
-const DRIVE = { x: -1.05, z: 0.15, w: 3.15, d: 5.2 };
-const SIDEWALK = { x: 1.4, z: 0.15, w: 2.15, d: 7.8 };
-const MAIN_ROAD = { x: 3.85, z: 0.15, w: 2.7, d: 8.2 };
+const HOTEL = { x: -3.5, z: 0, w: 2, d: 6, h: 2.55 };
+const DRIVE = { x: -1, z: 0, w: 3, d: 5 };
+const SIDEWALK = { x: 1.5, z: 0, w: 2, d: 8 };
+const MAIN_ROAD = { x: 4, z: 0, w: 3, d: 8 };
 const HEDGE = [
   { x: 0.02, z: 1.15, w: 0.46, d: 1.2 },
   { x: 0.02, z: -1.15, w: 0.46, d: 1.15 },
@@ -279,7 +279,7 @@ export const renderPlazaLayout = ({
       color={TILE}
     />
     {[-3.3, -2.7, -2.1, -1.5, -0.9, -0.3, 0.3, 0.9, 1.5, 2.1, 2.7, 3.3].map((z) => (
-      <mesh key={`tactile-${z}`} position={[0.55, 0.16, z]}>
+      <mesh key={`tactile-${z}`} position={[1, 0.16, z]}>
         <boxGeometry args={[0.36, 0.015, 0.42]} />
         <meshStandardMaterial color="#f9a825" {...ghostProps(isGhost)} />
       </mesh>

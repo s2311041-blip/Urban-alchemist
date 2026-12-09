@@ -12,7 +12,7 @@ const GRASS = '#cbb98a';
 const WEED = '#7d8f3e';
 const YELLOW = '#f9a825';
 
-const ROAD_LEN = 11.6;
+const ROAD_LEN = 12;
 const SIDEWALK_POLES = [
   { x: -2.75, z: 3.7 },
   { x: -2.7, z: -3.6 },
@@ -91,18 +91,18 @@ export const renderRoadLayout = ({
   isGhost, meshPosition, meshRotation, handlers, castShadow, isBuilding, nightFactor,
 }) => (
   <group position={meshPosition} rotation={meshRotation} {...interactionProps(handlers)}>
-    <mesh position={[-4.55, FLOOR_Y + 0.8, 0]} castShadow={castShadow}>
+    <mesh position={[-4.5, FLOOR_Y + 0.8, 0]} castShadow={castShadow}>
       <boxGeometry args={[0.08, 1.55, ROAD_LEN]} />
       <meshStandardMaterial color="#c5ccd1" roughness={0.72} metalness={0.15} {...ghostProps(isGhost)} />
     </mesh>
     {[-5.2, -3.4, -1.6, 0.2, 2.0, 3.8, 5.2].map((z) => (
-      <mesh key={`fence-post-${z}`} position={[-4.55, FLOOR_Y + 0.85, z]} castShadow={castShadow}>
+      <mesh key={`fence-post-${z}`} position={[-4.5, FLOOR_Y + 0.85, z]} castShadow={castShadow}>
         <boxGeometry args={[0.1, 1.7, 0.08]} />
         <meshStandardMaterial color="#90a4ae" {...ghostProps(isGhost)} />
       </mesh>
     ))}
-    <mesh position={[-3.55, FLOOR_Y - 0.01, 0]} receiveShadow={castShadow}>
-      <boxGeometry args={[1.35, 0.05, ROAD_LEN]} />
+    <mesh position={[-3.75, FLOOR_Y - 0.01, 0]} receiveShadow={castShadow}>
+      <boxGeometry args={[1.5, 0.05, ROAD_LEN]} />
       <meshStandardMaterial color={GRASS} roughness={1} {...ghostProps(isGhost)} />
     </mesh>
     {[-4.8, -3.0, -1.2, 0.6, 2.4, 4.2].map((z) => (
@@ -111,34 +111,34 @@ export const renderRoadLayout = ({
         <meshStandardMaterial color={WEED} roughness={0.95} {...ghostProps(isGhost)} />
       </mesh>
     ))}
-    <WalkFloor args={[2.6, 0.08, ROAD_LEN]} position={[-1.85, FLOOR_Y, 0]} isGhost={isGhost} castShadow={castShadow} color={WALK_COLOR} />
-    {[-4.8, -3.6, -2.4, -1.2, 0, 1.2, 2.4, 3.6, 4.8].map((z) => (
-      <mesh key={`tactile-${z}`} position={[-1.35, 0.15, z]}>
-        <boxGeometry args={[0.42, 0.02, 0.55]} />
+    <WalkFloor args={[2.5, 0.08, ROAD_LEN]} position={[-1.75, FLOOR_Y, 0]} isGhost={isGhost} castShadow={castShadow} color={WALK_COLOR} />
+    {[-4.5, -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5].map((z) => (
+      <mesh key={`tactile-${z}`} position={[-0.75, 0.15, z]}>
+        <boxGeometry args={[0.5, 0.02, 0.5]} />
         <meshStandardMaterial color={YELLOW} roughness={0.75} {...ghostProps(isGhost)} />
       </mesh>
     ))}
-    <mesh position={[-0.95, FLOOR_Y + 0.04, 0]}>
+    <mesh position={[-0.5, FLOOR_Y + 0.04, 0]}>
       <boxGeometry args={[0.12, 0.08, ROAD_LEN - 0.2]} />
       <meshStandardMaterial color="#eceff1" {...ghostProps(isGhost)} />
     </mesh>
     {[-4.6, -2.8, -1.0, 0.8, 2.6, 4.4].map((z) => (
-      <mesh key={`rail-${z}`} position={[-0.78, FLOOR_Y + 0.32, z]} castShadow={castShadow}>
+      <mesh key={`rail-${z}`} position={[-0.35, FLOOR_Y + 0.32, z]} castShadow={castShadow}>
         <boxGeometry args={[0.06, 0.7, 0.06]} />
         <meshStandardMaterial color="#b0bec5" {...ghostProps(isGhost)} />
       </mesh>
     ))}
-    <mesh position={[-0.78, FLOOR_Y + 0.55, 0]}>
+    <mesh position={[-0.35, FLOOR_Y + 0.55, 0]}>
       <boxGeometry args={[0.05, 0.05, ROAD_LEN - 0.8]} />
       <meshStandardMaterial color="#cfd8dc" {...ghostProps(isGhost)} />
     </mesh>
 
-    <mesh position={[2.55, 0.05, 0]} receiveShadow={castShadow}>
-      <boxGeometry args={[6.3, 0.045, ROAD_LEN + 0.4]} />
+    <mesh position={[2.75, 0.05, 0]} receiveShadow={castShadow}>
+      <boxGeometry args={[6.5, 0.045, ROAD_LEN]} />
       <meshStandardMaterial color={ASPHALT} roughness={0.94} {...ghostProps(isGhost)} />
     </mesh>
     {[-4.4, -2.6, -0.8, 1.0, 2.8, 4.6].map((z) => (
-      <mesh key={`lane-${z}`} position={[2.55, 0.08, z]}>
+      <mesh key={`lane-${z}`} position={[2.75, 0.08, z]}>
         <boxGeometry args={[0.1, 0.012, 0.7]} />
         <meshStandardMaterial color="#fafafa" {...ghostProps(isGhost)} />
       </mesh>

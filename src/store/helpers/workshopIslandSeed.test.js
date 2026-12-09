@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { countShapesNear } from '../../utils/barrierValidation.js';
 import { layoutBlockY } from '../../utils/placePresets.js';
 import { getIslandTopYAt } from '../../utils/terrainPlacement.js';
 import { QUEST_STATUS } from './questState.js';
@@ -67,6 +68,8 @@ describe('createWorkshopIslandState', () => {
       sourceAnnotationId: 'ws-slope-blind',
       photoPins: [],
     }).photoPins).toEqual([{ id: 'spot', nx: 0.50, ny: 0.66 }]);
+    const roadBug = bugs.find((bug) => bug.personaKey === 'link');
+    expect(countShapesNear(roadBug.pos, placedBlocks, ['path'], 6)).toBe(0);
     expect(workshopPersonaKey({ sourceAnnotationId: 'ws-slope-blind' })).toBe('link');
     expect(workshopPersonaKey({ sourceAnnotationId: 'ar-1792483946203-3yxt010' })).toBe('link');
     expect(workshopPersonaKey({ personaKey: 'place' })).toBe('place');

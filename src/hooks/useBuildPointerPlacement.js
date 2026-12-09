@@ -6,6 +6,8 @@ import { snapManualQuestPosition } from '../store/helpers/questLifecycle';
 import { commitQuestPlacement } from '../store/helpers/questPlacement';
 import { setTimedToast } from '../store/helpers/uiFeedback';
 import { findClosestBlock } from '../store/helpers/blockProtection';
+import { findLayoutGroundAt } from '../utils/placeLayoutPointer';
+import { stackedHorizontalPoleY, verticalPoleOnSurfaceY } from '../utils/placement/poleStack';
 
 const nearestCellCenter = (value, gridSize) => (
   Math.round((value - gridSize / 2) / gridSize) * gridSize + gridSize / 2
@@ -230,7 +232,22 @@ export function useBuildPointerPlacement() {
           nearestCellCenter(e.point.z, gridSize),
         ];
       } else if (hitPole?.userData?.blockPos && current.poleAxis === 'horizontal') {
-        finalPos = [snapX, hitPole.userData.blockPos[1], snapZ];
+        const polePos = hitPole.userData.blockPos;
+        if (hitPole.userData.poleAxis === 'horizontal') {
+          const poleScaleY = Number.isFinite(hitPole.userData.blockScale?.[1]) ? hitPole.userData.blockScale[1] : 1;
+          const sy = Number.isFinite(current.selectedScale?.[1]) ? current.selectedScale[1] : 1;
+          finalPos = [snapX, stackedHorizontalPoleY(polePos[1], poleScaleY, sy), snapZ];
+        } else {
+          finalPos = [snapX, polePos[1], snapZ];
+        }
+      } else if (placingPole && current.poleAxis !== 'horizontal') {
+        const ground = findLayoutGroundAt({ x: snapX, z: snapZ }, current.placedBlocks);
+        if (!ground) {
+          if (current.hoverPosition) current.setHoverPosition(null);
+          return;
+        }
+        const sy = Number.isFinite(current.selectedScale?.[1]) ? current.selectedScale[1] : 1;
+        finalPos = [snapX, verticalPoleOnSurfaceY(ground.y, sy), snapZ];
       } else if (options.onLayoutSurface || (normal && normal.y > 0.5)) {
         // レイアウト形状（プリセット）の上、または既存ブロックの上面に乗せる場合はYスナップを無効化し、表面にピッタリ沿わせる
         // これにより、高さが半端なプリセット上でもブロックが浮かず、さらにその上に積む時も綺麗に重なる
