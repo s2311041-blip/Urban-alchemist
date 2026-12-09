@@ -8,8 +8,8 @@ import { getSelectablePlansForQuest } from './tradeoffMatrix';
 describe('workshop challenge sheet', () => {
   it('uses the station sheet instead of the shared danger row', () => {
     const preview = getPlanPreviewDeltas('S', 'maintenance', 'point', 'ws-shiomi-bikes');
-    expect(preview.budgetCost).toBe(30);
-    expect(preview.deltas).toMatchObject({ link: -15, place: -5, inclusive: 20, livability: 0 });
+    expect(preview.budgetCost).toBe(35);
+    expect(preview.deltas).toMatchObject({ link: -5, place: 0, inclusive: 20, livability: -15 });
     expect(getSelectablePlansForQuest({
       needType: 'S',
       sourceAnnotationId: 'ws-shiomi-bikes',
@@ -31,8 +31,8 @@ describe('workshop challenge sheet', () => {
 
   it('gives the slope plan its own numbers and speaker', () => {
     const preview = getPlanPreviewDeltas('L', 'detour_path', 'point', 'ws-slope-blind');
-    expect(preview.deltas).toMatchObject({ link: -15, place: 0, inclusive: 15, livability: 0 });
-    expect(getPlanPreviewDeltas('L', 'lighting', 'point', 'ws-slope-blind').deltas.link).toBe(20);
+    expect(preview.deltas).toMatchObject({ link: -15, place: 0, inclusive: 15, livability: 5 });
+    expect(getPlanPreviewDeltas('L', 'lighting', 'point', 'ws-slope-blind').deltas.link).toBe(25);
     expect(getPlanPreviewDeltas('S', 'lighting', 'point', 'ws-lane-bikes').deltas).toMatchObject({
       link: -10,
       place: -5,
@@ -48,7 +48,7 @@ describe('workshop challenge sheet', () => {
     });
     expect(lines[1].speaker).toBe('スムーズに移動したい人');
     expect(lines[1].color).toBe('#00bcd4');
-    expect(lines[1].text).toContain('電柱の前後');
+    expect(lines[1].text).toContain('道が広が');
   });
 
   it('colors each persona with the same color as the opening', () => {
@@ -59,11 +59,11 @@ describe('workshop challenge sheet', () => {
       questComment: '駅前の点字ブロック',
     });
     expect(lines[1].color).toBe('#66bb6a');
-    expect(lines[2].color).toBe('#00bcd4');
+    expect(lines[2].speaker).toBe('静かに暮らしたい人');
     expect(lines.map((line) => line.color)).not.toContain('#ef5350');
   });
 
-  it('clears the hospital exit only with two humps and two poles', () => {
+  it('clears the hospital exit only with two humps and a lamp', () => {
     const bug = {
       pos: [0, 0, 0],
       chosenPlan: 'maintenance',
@@ -74,12 +74,11 @@ describe('workshop challenge sheet', () => {
     expect(evaluateBugResolution(bug, [
       near('half'),
       near('half'),
-      near('pole'),
-      near('pole'),
+      near('light_pole'),
     ]).ok).toBe(true);
     expect(evaluateBugResolution(bug, [
       near('half'),
-      near('pole'),
+      near('half'),
       near('pole'),
     ]).ok).toBe(false);
   });
