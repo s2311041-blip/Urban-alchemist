@@ -1,10 +1,8 @@
 import React from 'react';
 import { RotateCcw } from 'lucide-react';
 import { ControlsGuidePanel } from './hud/ControlsGuidePanel';
-import { GoodSpotPanel } from './hud/GoodSpotPanel';
 import { FarmingToast } from './hud/FarmingToast';
 import { CompassPanel } from './hud/CompassPanel';
-import { WorldMapPanel } from './hud/WorldMapPanel';
 import { SIDE_PANEL_INSET, SIDE_PANEL_WIDTH, ISLAND_SATISFACTION_HUD_HEIGHT } from '../../constants/uiLayout';
 import { useGameStore } from '../../store/useGameStore';
 import { useConsensusHudVisible } from './consensus/IslandSatisfactionBlock';
@@ -34,8 +32,6 @@ export const TopRightPanel = ({ viewMode, setViewMode }) => {
       }}
       >
         <CompassPanel />
-        <WorldMapPanel />
-        <GoodSpotPanel />
         <FarmingToast />
         <button
           onClick={() => {

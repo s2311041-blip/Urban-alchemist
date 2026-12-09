@@ -13,7 +13,6 @@ import { BuildPreLayerOverlays, BuildPostLayerOverlays } from './components/ui/b
 import { TopRightPanel } from './components/ui/TopRightPanel'
 import { IslandSpawnToast } from './components/ui/hud/IslandSpawnToast'
 import { TopLeftPanel } from './components/ui/TopLeftPanel'
-import { MainBottomNav } from './components/ui/MainBottomNav'
 import { QuestBoardOverlay } from './components/ui/quest/QuestBoardOverlay'
 import { BugReportOverlay } from './components/ui/bug/BugReportOverlay'
 import { PlacingQuestOverlay } from './components/ui/quest/PlacingQuestOverlay'
@@ -158,9 +157,6 @@ export default function App() {
             {!store.buildMode && (
               <>
             <TopLeftPanel bugs={store.bugs} />
-            <MainBottomNav 
-              setIsQuestBoardOpen={store.setIsQuestBoardOpen} 
-            />
               </>
             )}
           </>
